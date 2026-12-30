@@ -739,12 +739,8 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
     const botSpectators = (gameState.spectators || []).filter(s => s.isBot);
     const trickOrder = ['N', 'S', 'E', 'W'];
     const hostSeated = !!myPos;
-    const isBotAt = (pos) => {
-      const pid = gameState.positions?.[pos];
-      const bp = players.find(x => x.id === pid);
-      return !!bp && bp.isBot;
-    };
-    const seatOpenFor = (pos) => !gameState.positions?.[pos] || isBotAt(pos);
+    // Only offer genuinely unoccupied seats in the People list.
+    const seatOpenFor = (pos) => !gameState.positions?.[pos];
     // A seated human can only be moved between seats before the hand starts — moving
     // them mid-hand would leave their old seat empty.
     const canReseatHuman = gameState.state === 'waiting' || gameState.state === 'cut';
