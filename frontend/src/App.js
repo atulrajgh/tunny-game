@@ -134,7 +134,7 @@ function App() {
     socket.on('trump_revealed', () => { /* state update handles it */ });
     socket.on('redeal_pending', () => { setScreen('game'); setTimedOut(null); unlockAction(); });
     socket.on('redealed', (d) => { unlockAction(); showError(`Redeal done${d && d.dealer ? ' — new dealer ' + d.dealer : ''}`); });
-    socket.on('seats_assigned', (d) => showError(`Seats assigned — ${(d && d.summary) || ''}`));
+    socket.on('seats_assigned', () => {});
     socket.on('player_joined', () => {});
     socket.on('room_closed', (data) => {
       joinedRef.current = false;
@@ -1291,6 +1291,9 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
           Follow <strong>{ledSuit} {SUIT_NAMES[ledSuit] || ''}</strong> or tap a card
         </span>
       )}
+      {compact && isPlaying && isMyTurn && !isSpectator && !ledSuit && (
+        <span className="mobile-follow-hint">Your turn — tap a card to lead</span>
+      )}
       {currentActionText && !(compact && isMyTurn && isPlaying && !isSpectator) && <span className="current-action-msg">{currentActionText}</span>}
       {isMyTurn && isPlaying && !isSpectator && !compact && <span className="your-turn-msg">Your turn!</span>}
     </>
@@ -1300,11 +1303,16 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
   const hasAnyMessage = !!(currentActionText || !socketConnected || error || gameState.redealPending || timedOut || stuckSeat || (isMyTurn && isPlaying && !isSpectator));
   const myTurnHighlight = !!(!isSpectator && ((isTrump && isDeclarer) || (isMyTurn && (isPlaying || isBidding))));
   const dockTeamClass = myTeam === 'N-S' ? ' team-ns' : (myTeam === 'E-W' ? ' team-ew' : '');
-  const mobileStatus = hasAnyMessage ? (
-    <div className={`status-bar${error ? ' error' : ''}`}>
-      <div className="status-messages">{renderStatusMessages(true)}</div>
+  const mobileStatus = (
+    <div
+      className={`status-bar${!hasAnyMessage ? ' status-placeholder' : ''}${hasAnyMessage && error ? ' error' : ''}`}
+      aria-hidden={!hasAnyMessage}
+    >
+      <div className="status-messages">
+        {hasAnyMessage ? renderStatusMessages(true) : <span>&nbsp;</span>}
+      </div>
     </div>
-  ) : null;
+  );
 
   return (
     <div className="design-shell game-shell">
