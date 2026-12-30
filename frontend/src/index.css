@@ -4,7 +4,7 @@
 
 :root {
   --fs-base: clamp(14px, 0.55vw + 10px, 16px);
-  --pc-font: clamp(18px, 1.6vw + 8px, 26px);
+  --pc-font: clamp(17px, min(2.6vh, 4.8vw), 34px);
   --pc-font-sm: clamp(13px, 1.1vw + 6px, 19px);
   --pc-font-lg: clamp(22px, 2vw + 10px, 30px);
 
@@ -479,8 +479,8 @@ button { cursor: pointer; }
   position: relative;
   background: #fff;
   color: #222;
-  width: clamp(40px, 5.5vw, 58px);
-  height: clamp(24px, 3.4vw, 32px);
+  width: clamp(40px, 4.5vh, 58px);
+  height: clamp(24px, 2.7vh, 32px);
   padding: 0 4px;
   border-radius: 4px;
   font-size: 1.1875rem;
@@ -582,7 +582,7 @@ button { cursor: pointer; }
   flex-direction: column;
   gap: clamp(12px, 2vw, 16px);
   /* Scales vertically with the screen height, not element width. */
-  --slot-card-font: clamp(15px, 1.1vh + 9px, 26px);
+  --slot-card-font: clamp(15px, 2.4vh, 44px);
 }
 .felt-scorebar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .table-score {
@@ -717,7 +717,7 @@ button { cursor: pointer; }
   width: 100%;
   max-width: 460px;
   height: auto;
-  min-height: clamp(300px, 42vh, 360px);
+  min-height: clamp(320px, 46vh, 400px);
   margin: 0 auto;
 }
 .t-slot { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -1720,7 +1720,6 @@ button { cursor: pointer; }
 @media (max-width: 768px) {
   .hand-row { gap: 2px; }
   .hand-row .hand-card { padding: 0; }
-  :root { --pc-font: clamp(16px, 4.2vw, 22px); }
 }
 @media (max-width: 767px) {
   /* Host controls: bottom-sheet popup on phones. */
