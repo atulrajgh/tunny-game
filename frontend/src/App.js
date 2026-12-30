@@ -362,16 +362,6 @@ function App() {
           <div className="review-head">
             <h2 className="review-title">Hand {gameState.handNumber} Review</h2>
             {gameState.highestBid ? <span className="badge-status">Highest Bid {gameState.highestBid} · {handHCPRequirement(gameState.highestBid)} HCP</span> : null}
-            {isAdmin && !isSpectator && (
-              <button
-                type="button"
-                className="mobile-admin-toggle review-host-btn"
-                onClick={() => setMobileAdminOpen(true)}
-              >
-                <span className="material-symbols-outlined">tune</span>
-                <span>Host controls</span>
-              </button>
-            )}
           </div>
           <div className="review-scoreboard" aria-label="Match score">
             <div className={`review-score-card team-ns${nsReviewScore >= ewReviewScore ? ' leading' : ''}`}>
@@ -384,6 +374,16 @@ function App() {
               <span className="score-val">{ewReviewScore}</span>
               <span className="score-unit">pts</span>
             </div>
+            {isAdmin && !isSpectator && (
+              <button
+                type="button"
+                className="mobile-admin-toggle review-host-btn"
+                onClick={() => setMobileAdminOpen(true)}
+              >
+                <span className="material-symbols-outlined">tune</span>
+                <span>Host controls</span>
+              </button>
+            )}
           </div>
           {(error || !isAdmin) && (
             <div className="message-bar">
