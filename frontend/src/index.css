@@ -1114,18 +1114,18 @@ button { cursor: pointer; }
   padding: 10px 20px;
   border-radius: 8px;
   border: 1px solid transparent;
-  background: var(--primary);
-  color: var(--on-primary);
+  background: #FFC857;
+  color: #2A1A00;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0.1px;
   font-weight: 700;
   font-family: inherit;
-  box-shadow: 0 2px 10px rgba(96, 205, 255, 0.25);
+  box-shadow: 0 2px 10px rgba(255, 200, 87, 0.28);
   transition: background 120ms ease-out, box-shadow 120ms ease-out;
   touch-action: manipulation;
 }
-.mobile-admin-toggle:hover { background: var(--tertiary); }
+.mobile-admin-toggle:hover { background: #FFD580; }
 .mobile-admin-toggle .material-symbols-outlined { font-size: 20px; }
 .admin-sheet-backdrop {
   display: none;
