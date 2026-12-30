@@ -2486,4 +2486,124 @@ button { cursor: pointer; }
   .review-screen .review-table .mini-card.trick-winner::after { top: -1.6vw; right: -1.6vw; width: 3.6vw; height: 3.6vw; font-size: 2vw; line-height: 3.6vw; }
   .review-screen .review-table .trick-leader.review-leader { top: -1.2vw; left: -1.2vw; width: 3.2vw; height: 3.2vw; font-size: 2vw; }
   .review-screen .review-actions .btn-lg { padding: 2.4vw 5vw; font-size: 3.4vw; line-height: 1.3; gap: 1.2vw; border-radius: 1.8vw; }
+
+  /* Host controls modal in desktop-mode phones: scale like the phone bottom sheet. */
+  .admin-sheet-backdrop { padding: 3vw; }
+  .admin-sheet { width: min(94vw, 100%); max-height: 90vh; padding: 3vw; border-radius: 2.4vw; }
+  .admin-sheet-head { padding: 0.4vw 0.8vw 1.8vw; font-size: 3.4vw; gap: 2vw; }
+  .admin-sheet-close { width: 8vw; height: 8vw; border-radius: 1.8vw; }
+  .admin-sheet-close .material-symbols-outlined { font-size: 4vw; }
+  .admin-sheet .admin-panel { font-size: 2.8vw; gap: 2.4vw; }
+  .admin-sheet .admin-head { justify-content: flex-end; gap: 1.6vw; }
+  .admin-sheet .admin-head-actions { gap: 1.6vw; }
+  .admin-sheet .ac-menu-btn { min-height: 8vw; padding: 1.6vw 2.8vw; gap: 1.4vw; font-size: 3vw; line-height: 1.3; border-radius: 1.8vw; }
+  .admin-sheet .ac-menu { min-width: 46vw; top: calc(100% + 1vw); padding: 1.6vw; gap: 1.2vw; border-radius: 2vw; }
+  .admin-sheet .ac-menu .ac-menu-sep { margin: 0.4vw 0; }
+  .admin-sheet .ac-grid { gap: 2vw; }
+  .admin-sheet .ac-panel { padding: 2.4vw; border-radius: 2vw; }
+  .admin-sheet .ac-panel h3 { font-size: 3.4vw; line-height: 1.3; margin-bottom: 1.4vw; padding-bottom: 1.4vw; }
+  .admin-sheet .ac-panel-sub { font-size: 2.4vw; }
+  .admin-sheet .ac-group-label { font-size: 2.2vw; line-height: 1.3; letter-spacing: 0.08em; margin: 2vw 0 1.2vw; }
+  .admin-sheet .ac-group-label:first-of-type { margin-top: 1vw; }
+  .admin-sheet .ac-people-cols { display: none; }
+  .admin-sheet .ac-player-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.2vw 1.8vw;
+    padding: 1.4vw 2vw;
+    margin-bottom: 1.2vw;
+    border-radius: 1.6vw;
+    font-size: 2.8vw;
+    line-height: 1.3;
+  }
+  .admin-sheet .ac-name { font-size: 2.8vw; }
+  .admin-sheet .bot-tag, .admin-sheet .host-tag { margin-left: 1vw; padding: 0.2vw 1.2vw; font-size: 2vw; border-radius: 1.2vw; }
+  .admin-sheet .offline-tag { font-size: 2.2vw; margin-left: 0.8vw; }
+  .admin-sheet .ac-pos-badge { width: 5.4vw; height: 5.4vw; font-size: 2.6vw; border-radius: 1.2vw; }
+  .admin-sheet .ac-hand-count { padding: 0.4vw 1vw; gap: 0.8vw; font-size: 2.4vw; line-height: 1.3; border-radius: 0.8vw; }
+  .admin-sheet .ac-hand-pips { gap: 0.3vw; }
+  .admin-sheet .ac-hand-pip { width: 0.8vw; height: 2vw; }
+  .admin-sheet .ac-hand-num { font-size: 2.2vw; }
+  .admin-sheet .ac-stat { padding: 0.4vw 1.2vw; gap: 0.6vw; border: 1px solid var(--outline-variant); border-radius: 0.9vw; background: rgba(26, 26, 26, 0.6); font-size: 2.4vw; line-height: 1.3; }
+  .admin-sheet .ac-stat-label { display: inline; font-size: 2vw; line-height: 1.2; }
+  .admin-sheet .ac-team { font-size: 2.4vw; line-height: 1.3; padding: 0.4vw 1.2vw; border-radius: 0.9vw; margin-left: 0; }
+  .admin-sheet .ac-player-row .ac-actions { gap: 1.2vw; margin-left: auto; flex-wrap: nowrap; justify-self: auto; padding-left: 0; }
+  .admin-sheet .ac-btn { min-width: 10vw; min-height: 8vw; padding: 1.8vw 3vw; font-size: 3vw; line-height: 1.3; border-radius: 1.6vw; }
+  .admin-sheet .ac-btn.pos { min-width: 6.4vw; min-height: 6.4vw; padding: 0.6vw 1.6vw; font-size: 2.6vw; border-radius: 1.2vw; }
+  .admin-sheet .ac-empty { font-size: 2.6vw; padding: 1.6vw; }
+  .admin-sheet .ac-state { gap: 1.6vw; font-size: 2.6vw; }
+  .admin-sheet .ac-state-item { padding: 1.4vw 2.4vw; border-radius: 1.6vw; min-width: 14vw; max-width: 24vw; }
+  .admin-sheet .ac-state-item .ac-label { font-size: 2.2vw; }
+  .admin-sheet .ac-state-item .ac-value { font-size: 3vw; }
+  .admin-sheet .ac-trick-table { gap: 1vw; max-height: none; overflow: visible; }
+  .admin-sheet .ac-review-style .ac-trick-table-header,
+  .admin-sheet .ac-review-style .ac-trick-table-row {
+    font-size: 2.6vw;
+    line-height: 1.3;
+    gap: 1vw;
+    padding: 1.2vw 1.4vw;
+    border-radius: 1.2vw;
+    grid-template-columns: 7vw 15vw repeat(4, minmax(0, 1fr));
+  }
+  .admin-sheet .ac-review-style .ac-trick-table-header { font-size: 2.2vw; letter-spacing: 0.03em; }
+  .admin-sheet .ac-review-style .ac-tt-pts { font-size: 2.6vw; }
+  .admin-sheet .ac-review-style .ac-trick-table-header .ac-tt-pts { font-size: 2.2vw; }
+  .admin-sheet .ac-review-style .team-totals { gap: 0.4vw; }
+  .admin-sheet .ac-review-style .team-total { font-size: 2.6vw; }
+  .admin-sheet .ac-review-style .mini-card { width: 9vw; height: 5.2vw; font-size: 2.6vw; padding: 0.6vw 1.2vw; border-radius: 1vw; }
+  .admin-sheet .ac-review-style .mini-card.trick-winner::after { top: -1.4vw; right: -1.4vw; width: 3.2vw; height: 3.2vw; font-size: 1.8vw; line-height: 3.2vw; }
+  .admin-sheet .ac-review-style .trick-leader.review-leader { top: -1vw; left: -1vw; width: 2.8vw; height: 2.8vw; font-size: 1.7vw; }
+  .admin-sheet .hl-summary { font-size: 2.6vw; line-height: 1.35; margin-bottom: 1.2vw; }
+  .admin-sheet .hl-seats { gap: 1.4vw; margin-bottom: 1.4vw; }
+  .admin-sheet .hl-seat { font-size: 2.4vw; }
+  .admin-sheet .hl-plays { gap: 0.4vw; max-height: 34vh; }
+  .admin-sheet .hl-play { gap: 1.4vw; font-size: 2.4vw; padding: 0.4vw 0.8vw; border-radius: 0.8vw; }
+  .admin-sheet .hl-trick { font-size: 2.2vw; min-width: 4.4vw; }
+  .admin-sheet .hl-pos { font-size: 2.2vw; min-width: 2.8vw; }
+  .admin-sheet .hl-card { min-width: 5vw; }
+  .admin-sheet .hl-note { font-size: 2.2vw; }
+  .admin-sheet .hl-events { margin-top: 1.4vw; }
+  .admin-sheet .hl-event { font-size: 2.4vw; line-height: 1.35; }
+  .design-shell .topbar .btn { padding: 1.2vw 2.4vw; gap: 1.2vw; font-size: 2.8vw; line-height: 1.3; border-radius: 1.6vw; }
+  .design-shell .topbar .btn .material-symbols-outlined { font-size: 3.4vw; }
+
+  /* Home / login screen in desktop-mode phones: scale text and panels like the phone layout. */
+  .login-shell .lobby-main { max-width: 100%; padding: 4vw; align-items: flex-start; }
+  .login-shell .lobby-grid { grid-template-columns: minmax(0, 1fr); gap: 4.8vw; }
+  .login-shell .glass-panel { padding: 3.2vw; border-radius: 2.4vw; }
+  .login-shell .join-panel { gap: 4.8vw; }
+  .login-shell .lobby-panel { gap: 3.2vw; }
+  .login-shell .stack-lg { gap: 4.8vw; }
+  .login-shell .stack-md { gap: 3.2vw; }
+  .login-shell .stack-xs { gap: 0.8vw; }
+  .login-shell .display-title { font-size: 5.4vw; line-height: 1.12; letter-spacing: -0.02em; }
+  .login-shell .lede { font-size: 3.2vw; line-height: 1.45; }
+  .login-shell .panel-title { font-size: 4.8vw; line-height: 1.25; }
+  .login-shell .panel-head { gap: 1.6vw; }
+  .login-shell .badge-status { padding: 1vw 2vw; gap: 0.8vw; border-radius: 1.2vw; font-size: 2.6vw; line-height: 1.3; letter-spacing: 0.04em; }
+  .login-shell .form-stack { gap: 3.4vw; }
+  .login-shell .field { gap: 0.9vw; }
+  .login-shell .field-label { font-size: 3.2vw; line-height: 1.3; }
+  .login-shell .field input { padding: 2.2vw 3vw; border-radius: 1.8vw; font-size: 3.4vw; line-height: 1.4; }
+  .login-shell .field-hint { font-size: 2.6vw; line-height: 1.3; letter-spacing: 0.04em; }
+  .login-shell .button-row { gap: 2vw; }
+  .login-shell .btn { padding: 2.4vw 4vw; gap: 1.4vw; border-radius: 1.8vw; font-size: 3.4vw; line-height: 1.3; }
+  .login-shell .btn .material-symbols-outlined { font-size: 4vw; }
+  .login-shell .btn-block { width: 100%; }
+  .login-shell .join-theme-row { gap: 2vw; }
+  .login-shell .join-theme-label { font-size: 2.4vw; line-height: 1.3; }
+  .login-shell .join-theme-options { gap: 1.6vw; }
+  .login-shell .theme-pill { gap: 1.4vw; padding: 1.2vw 2.2vw; font-size: 2.6vw; line-height: 1.3; }
+  .login-shell .theme-pill .theme-swatches { gap: 0.4vw; }
+  .login-shell .theme-pill .theme-swatch { width: 2.6vw; height: 2.6vw; }
+  .login-shell .rules-strip { padding-top: 3.2vw; gap: 1.6vw; }
+  .login-shell .rule-tile { padding: 2vw; gap: 0.8vw; border-radius: 1.8vw; }
+  .login-shell .rule-value { font-size: 3.2vw; line-height: 1.3; }
+  .login-shell .rule-label { font-size: 2.5vw; line-height: 1.3; letter-spacing: 0.05em; }
+  .login-shell .info-list { gap: 1.8vw; }
+  .login-shell .info-row { gap: 2.4vw; padding: 2.4vw 3.2vw; border-radius: 2.2vw; }
+  .login-shell .info-dot { width: 2vw; height: 2vw; margin-top: 1.4vw; }
+  .login-shell .info-row-title { font-size: 3.2vw; line-height: 1.3; margin-bottom: 0.6vw; }
+  .login-shell .info-row-desc { font-size: 2.8vw; line-height: 1.4; }
 }
