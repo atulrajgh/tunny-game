@@ -538,48 +538,38 @@ button { cursor: pointer; }
   width: 100%;
   max-width: 1040px;
   margin: 0 auto;
-  padding: 16px;
+  padding: clamp(12px, 2.2vw, 24px);
   display: flex;
   flex-direction: column;
   justify-content: center;
-}
-@media (min-width: 768px) {
-  .game-main { padding: 20px 24px; }
 }
 .table-rail {
   width: 100%;
   border-radius: 12px;
   background: rgba(59, 59, 59, 0.9);
   border: 1px solid var(--outline-variant);
-  padding: 8px;
+  padding: clamp(6px, 1.2vw, 16px);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-}
-@media (min-width: 768px) {
-  .table-rail { padding: 16px; }
 }
 .table-felt {
   width: 100%;
   border-radius: 12px;
   background: var(--primary-container);
   border: 1px solid rgba(96, 205, 255, 0.4);
-  padding: 16px;
+  padding: clamp(12px, 2.2vw, 24px);
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  container-type: inline-size;
-  --slot-card-font: clamp(15px, 6vw, 22px);
-}
-@supports (width: 1cqw) {
-  .table-felt { --slot-card-font: clamp(15px, 6cqw, 22px); }
-}
-@media (min-width: 768px) {
-  .table-felt { padding: 24px; }
+  gap: clamp(12px, 2vw, 16px);
+  /* Scales with the screen width, not the width of the elements inside. */
+  --slot-card-font: clamp(15px, 4.8vw, 22px);
 }
 .felt-scorebar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .table-score {
   display: inline-flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
+  width: clamp(86px, 22vw, 96px);
   border-radius: 8px;
   padding: 4px 10px;
   font-size: 12px;
@@ -672,6 +662,9 @@ button { cursor: pointer; }
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
+  width: min(380px, 100%);
+  min-height: 48px;
+  box-sizing: border-box;
   border-radius: 8px;
   background: rgba(26, 26, 26, 0.9);
   border: 1px solid var(--outline-variant);
@@ -700,9 +693,7 @@ button { cursor: pointer; }
   position: relative;
   width: 100%;
   max-width: 460px;
-  aspect-ratio: 4 / 3;
-  height: auto;
-  min-height: 270px;
+  height: clamp(330px, 84vw, 440px);
   margin: 0 auto;
 }
 .t-slot { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -741,11 +732,11 @@ button { cursor: pointer; }
 .desktop-slot-name { display: none; }
 .t-slot-card { display: flex; align-items: center; justify-content: center; width: 3em; height: 4.23em; font-size: var(--slot-card-font); }
 .t-slot-card .pc.sm { font-size: 1em; }
-.t-slot-outline { width: 3em; height: 4.23em; border: 1px dashed rgba(214, 234, 255, 0.45); border-radius: 0.35em; box-sizing: border-box; font-size: var(--slot-card-font); }
+.t-slot-outline { display: none; }
 .t-slot-bid {
   width: 3em;
   height: 4.23em;
-  border: 1px dashed rgba(214, 234, 255, 0.5);
+  border: none;
   border-radius: 0.35em;
   box-sizing: border-box;
   font-size: var(--slot-card-font);
@@ -767,8 +758,8 @@ button { cursor: pointer; }
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 56px;
-  height: 56px;
+  width: clamp(48px, 12vw, 56px);
+  height: clamp(48px, 12vw, 56px);
   border-radius: 50%;
   display: flex;
   flex-direction: column;
@@ -782,7 +773,7 @@ button { cursor: pointer; }
   pointer-events: none;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
-.center-glyph { font-size: 22px; font-weight: 700; line-height: 1; }
+.center-glyph { font-size: clamp(19px, 4.5vw, 22px); font-weight: 700; line-height: 1; }
 .center-label { font-size: 9px; letter-spacing: 0.5px; text-transform: uppercase; font-weight: 600; color: var(--on-surface-variant); }
 .trump-center.red .center-glyph { color: var(--error); }
 .trump-center.black .center-glyph { color: #fff; }
@@ -910,14 +901,8 @@ button { cursor: pointer; }
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--outline-variant);
-  padding: 16px;
-  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-}
-@media (min-width: 768px) {
-  .action-dock { padding: 16px 24px; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
-}
-@media (max-width: 767px) {
-  .action-dock { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
+  padding: clamp(12px, 2vw, 16px) clamp(12px, 2.4vw, 24px);
+  padding-bottom: calc(clamp(32px, 5vw, 36px) + env(safe-area-inset-bottom, 0px));
 }
 .action-dock.my-turn { transition: background 120ms ease-out, border-color 120ms ease-out; }
 .action-dock.my-turn.team-ns {
@@ -1709,28 +1694,11 @@ button { cursor: pointer; }
 
 /* ---- Responsive ---- */
 @media (max-width: 768px) {
-  .table-slots { width: 100%; max-width: none; aspect-ratio: 4 / 3; height: auto; min-height: 270px; }
-  .t-slot-name { font-size: 11px; max-width: 72px; }
   .hand-row { gap: 2px; }
   .hand-row .hand-card { padding: 0; }
   :root { --pc-font: clamp(16px, 4.2vw, 22px); }
-  .admin-seat-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 767px) {
-  .table-slots { min-height: 330px; }
-
-  /* Flatten the nested table framing on phones. */
-  .table-rail { padding: 6px; }
-  .table-felt { padding: 12px; gap: 12px; }
-  .t-slot-outline { display: none; }
-  .t-slot-bid { border: none; background: rgba(26, 26, 26, 0.55); border-radius: 6px; }
-  .center-marker { width: 48px; height: 48px; }
-  .center-glyph { font-size: 19px; }
-
-  /* Condense the action dock: the follow hint moves into the status bar. */
-  .dock-controls.hint-only { display: none; }
-  .dock-controls.has-actions { padding: 6px 8px; justify-content: center; }
-  .dock-controls.has-actions .dock-hint { display: none; }
   /* Host controls: bottom-sheet popup on phones. */
   .admin-sheet-backdrop { align-items: flex-end; padding: 0; }
   .admin-sheet {
