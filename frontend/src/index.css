@@ -4,7 +4,7 @@
 
 :root {
   --fs-base: clamp(14px, 0.55vw + 10px, 16px);
-  --pc-font: clamp(17px, min(2.6vh, 4.8vw), 34px);
+  --pc-font: clamp(17px, min(2.6vh, 4.8vw), 42px);
   --pc-font-sm: clamp(13px, 1.1vw + 6px, 19px);
   --pc-font-lg: clamp(22px, 2vw + 10px, 30px);
 
@@ -623,19 +623,19 @@ button { cursor: pointer; }
   flex-direction: column;
   gap: clamp(12px, 2vw, 16px);
   /* Scales vertically with the screen height, not element width. */
-  --slot-card-font: clamp(15px, 2.4vh, 44px);
+  --slot-card-font: clamp(15px, 3.1vh, 58px);
 }
-.felt-scorebar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.felt-scorebar { display: flex; align-items: center; justify-content: space-between; gap: clamp(8px, 0.8vh, 12px); }
 .table-score {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  width: clamp(86px, 22vw, 96px);
+  gap: clamp(6px, 0.6vh, 10px);
+  width: clamp(92px, 12vh, 126px);
   border-radius: 8px;
-  padding: 4px 10px;
-  font-size: 12px;
-  line-height: 16px;
+  padding: clamp(4px, 0.55vh, 8px) clamp(10px, 1vh, 14px);
+  font-size: clamp(12px, 1.25vh, 17px);
+  line-height: clamp(16px, 1.7vh, 22px);
   font-weight: 600;
   letter-spacing: 0.5px;
   background: rgba(26, 26, 26, 0.75);
@@ -643,7 +643,7 @@ button { cursor: pointer; }
   color: var(--on-primary-container);
   white-space: nowrap;
 }
-.table-score .score-val { font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--on-surface); }
+.table-score .score-val { font-family: 'JetBrains Mono', monospace; font-size: clamp(13px, 1.45vh, 19px); line-height: clamp(16px, 1.7vh, 22px); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--on-surface); }
 .table-score.leading { background: var(--primary); border-color: transparent; color: var(--on-primary); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
 .table-score.leading .score-val { color: var(--on-primary); }
 .seat-row { display: flex; justify-content: center; }
@@ -724,30 +724,30 @@ button { cursor: pointer; }
   align-items: center;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
-  width: min(380px, 100%);
+  gap: clamp(6px, 0.7vh, 10px);
+  width: min(clamp(380px, 44vh, 560px), 100%);
   min-height: 48px;
   box-sizing: border-box;
   border-radius: 8px;
   background: rgba(26, 26, 26, 0.9);
   border: 1px solid var(--outline-variant);
   color: var(--on-surface-variant);
-  padding: 4px 16px;
-  font-size: 12px;
-  line-height: 16px;
+  padding: clamp(4px, 0.6vh, 8px) clamp(12px, 1.4vw, 20px);
+  font-size: clamp(12px, 1.35vh, 17px);
+  line-height: clamp(16px, 1.65vh, 22px);
   font-weight: 600;
   letter-spacing: 0.72px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
-.trick-well-info .primary { color: var(--primary); font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; }
+.trick-well-info .primary { color: var(--primary); font-family: 'JetBrains Mono', monospace; font-size: clamp(14px, 1.55vh, 19px); font-weight: 600; }
 .table-flow-btn {
   border: none;
   border-radius: 6px;
-  padding: 4px 12px;
+  padding: clamp(4px, 0.45vh, 7px) clamp(12px, 1.1vh, 18px);
   background: var(--primary);
   color: var(--on-primary);
   font-family: inherit;
-  font-size: 12px;
+  font-size: clamp(12px, 1.15vh, 15px);
   line-height: 16px;
   font-weight: 700;
   cursor: pointer;
@@ -755,14 +755,14 @@ button { cursor: pointer; }
 }
 .table-flow-btn:hover { background: var(--tertiary); }
 .table-flow-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.trick-well-info .flow-hint { font-size: 10px; line-height: 14px; font-weight: 500; color: var(--on-surface-variant); }
+.trick-well-info .flow-hint { font-size: clamp(10px, 1.05vh, 13px); line-height: 14px; font-weight: 500; color: var(--on-surface-variant); }
 .trick-well-info .contract-progress {
   flex-basis: 100%;
-  padding-top: 3px;
+  padding-top: clamp(2px, 0.4vh, 5px);
   border-top: 1px solid rgba(214, 234, 255, 0.15);
   color: var(--on-surface-variant);
-  font-size: 11px;
-  line-height: 16px;
+  font-size: clamp(11px, 1.2vh, 15px);
+  line-height: clamp(16px, 1.5vh, 20px);
   text-align: center;
   font-weight: 600;
 }
@@ -778,28 +778,28 @@ button { cursor: pointer; }
   margin: 0 auto;
 }
 .t-slot { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.t-slot-name { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--on-primary-container); text-align: center; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-slot-name { font-size: clamp(12px, 1.3vh, 17px); line-height: clamp(16px, 1.6vh, 21px); font-weight: 600; color: var(--on-primary-container); text-align: center; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Compact, team-coloured player labels embedded in the trick slots (phone only). */
 .t-slot-player {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 1px 6px;
+  gap: clamp(4px, 0.5vh, 7px);
+  padding: clamp(1px, 0.35vh, 5px) clamp(6px, 0.8vh, 11px);
   border-radius: 999px;
   background: rgba(26, 26, 26, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  font-size: clamp(10px, 1.2vh, 12px);
+  font-size: clamp(10px, 1.35vh, 17px);
   line-height: 1.3;
   font-weight: 600;
   white-space: nowrap;
-  max-width: 118px;
+  max-width: clamp(118px, 15vh, 176px);
 }
 .t-slot-player .t-slot-name {
-  font-size: 10px;
-  line-height: 14px;
+  font-size: clamp(9px, 0.84em, 14px);
+  line-height: 1.25;
   color: inherit;
-  max-width: 54px;
+  max-width: clamp(54px, 7vh, 96px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -807,9 +807,9 @@ button { cursor: pointer; }
 .t-slot-player.team-ns { color: var(--primary); border-color: rgba(96, 205, 255, 0.5); }
 .t-slot-player.team-ew { color: var(--secondary); border-color: rgba(195, 166, 234, 0.5); }
 .t-slot-player.active { border-color: currentColor; box-shadow: 0 0 0 1px currentColor; }
-.t-slot-dot { width: clamp(6px, 0.7vh, 7px); height: clamp(6px, 0.7vh, 7px); border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+.t-slot-dot { width: clamp(6px, 0.75vh, 10px); height: clamp(6px, 0.75vh, 10px); border-radius: 50%; background: currentColor; flex: 0 0 auto; }
 .t-slot-hand { display: inline-flex; align-items: center; gap: 1px; }
-.t-slot-pip { display: inline-block; width: clamp(3px, 0.35vh, 4px); height: clamp(7px, 0.85vh, 10px); border-radius: 1px; background: currentColor; opacity: 0.9; }
+.t-slot-pip { display: inline-block; width: clamp(3px, 0.4vh, 6px); height: clamp(7px, 0.95vh, 13px); border-radius: 1px; background: currentColor; opacity: 0.9; }
 .desktop-slot-name { display: none; }
 .t-slot-card { display: flex; align-items: center; justify-content: center; width: 3em; height: 4.23em; font-size: var(--slot-card-font); }
 .t-slot-card .pc.sm { font-size: 1em; }
@@ -839,8 +839,8 @@ button { cursor: pointer; }
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: clamp(48px, 5.5vh, 60px);
-  height: clamp(48px, 5.5vh, 60px);
+  width: clamp(44px, 7.2vh, 88px);
+  height: clamp(44px, 7.2vh, 88px);
   border-radius: 50%;
   display: flex;
   flex-direction: column;
@@ -854,8 +854,8 @@ button { cursor: pointer; }
   pointer-events: none;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
-.center-glyph { font-size: clamp(19px, 2.4vh, 24px); font-weight: 700; line-height: 1; }
-.center-label { font-size: 9px; letter-spacing: 0.5px; text-transform: uppercase; font-weight: 600; color: var(--on-surface-variant); }
+.center-glyph { font-size: clamp(17px, 4vh, 40px); font-weight: 700; line-height: 1; }
+.center-label { font-size: clamp(8px, 1vh, 13px); letter-spacing: 0.5px; text-transform: uppercase; font-weight: 600; color: var(--on-surface-variant); }
 .trump-center.red .center-glyph { color: var(--error); }
 .trump-center.black .center-glyph { color: #fff; }
 .lead-center .center-glyph { color: var(--primary); }
@@ -1082,58 +1082,58 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: clamp(8px, 0.9vh, 12px);
+  padding: clamp(8px, 0.9vh, 12px) clamp(10px, 1.1vh, 16px);
   border-radius: 8px;
   background: rgba(245, 183, 90, 0.12);
   border: 1px solid rgba(245, 183, 90, 0.4);
   color: #FFDCA8;
-  font-size: 13px;
-  line-height: 18px;
+  font-size: clamp(13px, 1.35vh, 17px);
+  line-height: clamp(18px, 1.8vh, 23px);
   font-weight: 600;
 }
 .status-bar.error { background: rgba(196, 43, 28, 0.28); border-color: var(--error); color: var(--on-error-container); }
 .status-seat {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 7px;
+  gap: clamp(5px, 0.6vh, 8px);
+  padding: clamp(3px, 0.35vh, 5px) clamp(7px, 0.75vh, 11px);
   border-radius: 6px;
   background: rgba(26, 26, 26, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: var(--on-surface);
-  font-size: 11px;
-  line-height: 14px;
+  font-size: clamp(11px, 1.15vh, 15px);
+  line-height: clamp(14px, 1.45vh, 19px);
   font-weight: 600;
   white-space: nowrap;
 }
 .status-seat.team-ns { border-color: rgba(96, 205, 255, 0.45); }
 .status-seat.team-ew { border-color: rgba(195, 166, 234, 0.45); }
-.status-seat .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--on-surface); flex: 0 0 auto; }
+.status-seat .status-dot { width: clamp(6px, 0.7vh, 9px); height: clamp(6px, 0.7vh, 9px); border-radius: 50%; background: var(--on-surface); flex: 0 0 auto; }
 .status-seat.team-ns .status-dot { background: var(--primary); }
 .status-seat.team-ew .status-dot { background: var(--secondary); }
 .status-seat .status-role { color: var(--on-surface-variant); font-weight: 500; }
 .status-seat .status-chip {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  line-height: 12px;
+  font-size: clamp(10px, 1.05vh, 13px);
+  line-height: clamp(12px, 1.3vh, 17px);
   color: var(--on-surface-variant);
   background: var(--surface-lowest);
   border: 1px solid var(--outline-variant);
   border-radius: 4px;
-  padding: 1px 4px;
+  padding: 1px clamp(4px, 0.4vh, 6px);
 }
-.status-seat .badge-turn { padding: 2px 6px; font-size: 10px; line-height: 12px; letter-spacing: 0.3px; }
+.status-seat .badge-turn { padding: clamp(2px, 0.25vh, 4px) clamp(6px, 0.6vh, 9px); font-size: clamp(10px, 1.05vh, 13px); line-height: clamp(12px, 1.3vh, 17px); letter-spacing: 0.3px; }
 .status-messages { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 8px; text-align: center; }
 .status-bar button {
-  padding: 5px 10px;
+  padding: clamp(5px, 0.5vh, 7px) clamp(10px, 1vh, 14px);
   border: none;
   border-radius: 6px;
   background: var(--primary);
   color: var(--on-primary);
   cursor: pointer;
   font-weight: 700;
-  font-size: 12px;
+  font-size: clamp(12px, 1.2vh, 15px);
   font-family: inherit;
   touch-action: manipulation;
 }
@@ -1246,13 +1246,30 @@ button { cursor: pointer; }
 .trump-reserved { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
 .trump-reserved-label { font-size: 10px; letter-spacing: 0.72px; font-weight: 700; color: var(--secondary); }
 
-.vacated-hand { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; max-width: 340px; }
-.vacated-hand.vert { flex-direction: column; }
+.vacated-hand { display: flex; gap: 4px; flex-wrap: nowrap; justify-content: center; max-width: 100%; overflow-x: auto; padding: 24px 4px 2px; position: relative; }
+.vacated-hand.vert { flex-direction: column; padding-top: 2px; }
+.vacated-hand.vert .vacated-tag { position: static; transform: none; width: 100%; }
 .vacated-card-btn { background: none; border: none; padding: 2px; cursor: default; }
 .vacated-card-btn .mini-card { font-size: 1rem; padding: 3px 6px; }
 .vacated-card-btn:not(:disabled) { cursor: pointer; }
 .vacated-card-btn:disabled { opacity: 0.65; }
-.vacated-tag { font-size: 11px; color: var(--primary); font-weight: 700; margin-bottom: 3px; text-align: center; width: 100%; letter-spacing: 0.5px; }
+.vacated-tag { position: absolute; top: 0; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--primary); font-weight: 700; margin: 0; text-align: center; white-space: nowrap; letter-spacing: 0.5px; }
+.vacated-seat-bot {
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  border-radius: 999px;
+  padding: 1px 9px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: inherit;
+  font-size: 10px;
+  line-height: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.vacated-seat-bot:hover { background: var(--tertiary); }
 
 .trump-cards { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .card-btn { background: none; border: none; cursor: pointer; padding: 4px; }
@@ -2181,4 +2198,292 @@ button { cursor: pointer; }
 :root[data-theme="classic"] .action-dock.my-turn.team-ew {
   background: rgba(160, 208, 160, 0.14);
   border-top-color: rgba(160, 208, 160, 0.55);
+}
+
+/* ---- Single-screen game layout: header -> board -> hand -> footer ---- */
+.game-shell {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.game-shell .game-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: clamp(6px, 1.2vh, 16px) clamp(8px, 1.8vw, 20px);
+  display: flex;
+  flex-direction: column;
+}
+.game-shell .table-rail {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: clamp(4px, 1vh, 12px);
+}
+.game-shell .table-felt {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: clamp(8px, 1.6vh, 20px);
+  gap: clamp(6px, 1.2vh, 14px);
+}
+.game-shell .felt-middle {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.game-shell .trick-well {
+  flex: 1 1 auto;
+  min-height: 0;
+  justify-content: center;
+  gap: clamp(4px, 1vh, 10px);
+}
+.game-shell .trick-well-info {
+  flex: 0 0 auto;
+  min-height: clamp(40px, 5.4vh, 70px);
+  padding: clamp(3px, 0.6vh, 8px) 12px;
+  font-size: clamp(10px, 1.35vh, 17px);
+  line-height: 1.3;
+}
+.game-shell .trick-well-info .contract-progress {
+  padding-top: 2px;
+  font-size: clamp(10px, 1.2vh, 15px);
+  line-height: 1.3;
+}
+.game-shell .table-slots {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  max-height: 760px;
+  margin: 0 auto;
+}
+.game-shell .t-slot { z-index: 1; }
+.game-shell .center-marker { z-index: 0; }
+.game-shell .action-dock {
+  flex: 0 0 auto;
+  padding: clamp(8px, 1.4vh, 14px) clamp(12px, 2.4vw, 24px);
+  padding-bottom: calc(clamp(14px, 2.2vh, 24px) + env(safe-area-inset-bottom, 0px));
+}
+.game-shell .dock-inner { gap: clamp(6px, 1.2vh, 12px); }
+.game-shell .my-area { padding: 2px 0; }
+.game-shell .hand-row { padding: 2px 4px; }
+.game-shell .site-footer {
+  flex: 0 0 auto;
+  padding: 4px clamp(12px, 2.4vw, 24px);
+}
+.game-shell .site-footer-inner {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 8px;
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.game-shell .site-footer-inner p { display: none; }
+.game-shell .site-footer .credit-inline { font-size: 10px; }
+
+/* Settings popup always centered on top of the screen */
+.settings-backdrop { align-items: center; justify-content: center; padding: 24px; }
+.settings-modal {
+  width: min(420px, 100%);
+  max-width: 420px;
+  border-radius: 16px;
+  padding: 20px;
+}
+@media (max-width: 767px) {
+  .settings-backdrop { align-items: center; padding: 16px; }
+  .settings-modal {
+    width: 100%;
+    max-width: 420px;
+    border-radius: 16px;
+    padding: 16px;
+    padding-bottom: 16px;
+  }
+}
+
+/* ---- Short-height / landscape phones: keep the same header -> board -> hand -> footer order, compact ---- */
+@media (max-height: 560px) {
+  .game-shell { --pc-font: clamp(12px, 3.4vh, 20px); --pc-font-sm: clamp(11px, 3.2vh, 16px); }
+  .game-shell .topbar { padding: 4px 12px; }
+  .game-shell .topbar-inner { flex-wrap: nowrap; gap: 4px 10px; }
+  .game-shell .topbar-hand { display: inline; }
+  .game-shell .game-main { padding: 4px 8px; }
+  .game-shell .table-rail { padding: 4px; }
+  .game-shell .table-felt {
+    padding: 6px 10px;
+    gap: 4px;
+    --slot-card-font: clamp(11px, 3.4vh, 22px);
+  }
+  .game-shell .felt-scorebar .table-score { padding: 2px 8px; font-size: 10px; line-height: 14px; }
+  .game-shell .table-score .score-val { font-size: 11px; line-height: 14px; }
+  .game-shell .trick-well { gap: 2px; }
+  .game-shell .trick-well-info { min-height: 28px; padding: 2px 8px; font-size: 10px; line-height: 1.2; }
+  .game-shell .trick-well-info .contract-progress { display: none; }
+  .game-shell .center-marker {
+    width: clamp(30px, 7vh, 44px);
+    height: clamp(30px, 7vh, 44px);
+    z-index: 0;
+  }
+  .game-shell .center-glyph { font-size: clamp(14px, 3.2vh, 20px); }
+  .game-shell .center-label { font-size: 7px; }
+  .game-shell .t-slot { z-index: 1; }
+  .game-shell .action-dock {
+    padding: 4px 12px;
+    padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .game-shell .dock-inner {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 12px;
+  }
+  .game-shell .status-bar {
+    flex: 1 1 160px;
+    min-width: 0;
+    padding: 3px 6px;
+    gap: 4px 6px;
+    justify-content: flex-start;
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .game-shell .status-bar .status-seat { padding: 1px 5px; font-size: 10px; line-height: 12px; }
+  .game-shell .status-bar .status-seat .status-chip { font-size: 9px; line-height: 10px; padding: 0 3px; }
+  .game-shell .status-bar button { padding: 3px 8px; font-size: 11px; }
+  .game-shell .dock-hint { font-size: 12px; line-height: 18px; }
+  .game-shell .dock-controls { padding: 4px 8px; }
+  .game-shell .my-area { flex: 0 0 auto; padding: 0; }
+  .game-shell .mobile-admin-toggle { flex: 0 0 auto; margin-top: 0; min-height: 34px; padding: 6px 14px; font-size: 12px; }
+  .game-shell .mobile-admin-toggle .material-symbols-outlined { font-size: 16px; }
+  .game-shell .site-footer { padding: 2px 12px; }
+  .game-shell .site-footer-inner { line-height: 12px; }
+}
+
+/* Smaller phones in portrait: shrink the central bidding board / trick cards so they clear the slot labels. */
+@media (max-height: 700px) and (orientation: portrait) {
+  .game-shell .table-felt { --slot-card-font: clamp(14px, 2.2vh, 20px); }
+  .game-shell .t-slot { gap: 2px; }
+  .game-shell .t-slot-player { padding: 1px 5px; font-size: 9px; }
+  .game-shell .t-slot-player .t-slot-name { font-size: 9px; line-height: 1.2; }
+  .game-shell .t-slot-dot { width: 5px; height: 5px; }
+  .game-shell .t-slot-pip { width: 3px; height: 7px; }
+  .game-shell .center-marker { width: clamp(34px, 5.6vh, 48px); height: clamp(34px, 5.6vh, 48px); }
+  .game-shell .center-glyph { font-size: clamp(14px, 2.8vh, 20px); }
+  .game-shell .center-label { font-size: 7px; }
+  .game-shell .bidding-board { min-width: 140px; padding: 4px 6px; }
+  .game-shell .bidding-board-title { font-size: 10px; line-height: 14px; margin-bottom: 1px; }
+  .game-shell .bidding-board .bid-buttons.compact { gap: 4px; margin: 1px 0; }
+  .game-shell .bidding-board .bid-arrow { height: 20px; }
+  .game-shell .bidding-board .bid-inc { height: 22px; }
+  .game-shell .bidding-board .bid-pass { height: 56px; }
+  .game-shell .bidding-board .bid-summary.compact { margin-top: 1px; font-size: 0.5625rem; }
+}
+
+/* ---- Desktop-mode phones: tall viewport with a phone-like aspect ratio (e.g. 980x2182).
+   Scale the whole game chrome in width units so it reads like the mobile layout instead of
+   a narrow board floating in a huge empty felt. ---- */
+@media (min-width: 900px) and (max-aspect-ratio: 3/5) {
+  .game-shell { --pc-font: 4.7vw; --pc-font-sm: 3vw; }
+  .design-shell .topbar { padding: 1.6vw 2.6vw; }
+  .design-shell .topbar-inner { max-width: none; gap: 1.4vw 2.4vw; }
+  .design-shell .brand-group { gap: 1.2vw; }
+  .design-shell .brand { gap: 1vw; }
+  .design-shell .brand-suit { font-size: 2.6vw; line-height: 1.3; }
+  .design-shell .brand-name { font-size: 2.8vw; line-height: 1.3; }
+  .design-shell .topbar-hand { font-size: 2.2vw; line-height: 1.3; letter-spacing: 0.08em; }
+  .design-shell .topbar-chips { gap: 1.4vw; }
+  .design-shell .chip { padding: 0.9vw 1.8vw; font-size: 2.4vw; line-height: 1.3; letter-spacing: 0.08em; gap: 0.8vw; border-radius: 1.4vw; }
+  .design-shell .chip-value { font-size: 2.6vw; line-height: 1.3; }
+  .design-shell .chip .material-symbols-outlined { font-size: 2.8vw; }
+  .design-shell .topbar-actions { gap: 1.2vw; }
+  .design-shell .icon-btn { width: 6.5vw; height: 6.5vw; border-radius: 1.6vw; }
+  .design-shell .icon-btn .material-symbols-outlined { font-size: 3.4vw; }
+  .game-shell .game-main { padding: 2vw; }
+  .game-shell .table-rail { padding: 1.6vw; border-radius: 2.4vw; }
+  .game-shell .table-felt { padding: 2.4vw; gap: 2.2vw; border-radius: 2.4vw; --slot-card-font: 7.3vw; }
+  .game-shell .felt-scorebar { gap: 1.6vw; }
+  .game-shell .table-score { width: 22vw; padding: 1.2vw 2vw; gap: 1.5vw; font-size: 3.1vw; line-height: 4vw; border-radius: 1.4vw; letter-spacing: 0.04em; }
+  .game-shell .table-score .score-val { font-size: 3.4vw; line-height: 4vw; }
+  .game-shell .trick-well { max-width: 100%; gap: 2.2vw; }
+  .game-shell .trick-well-info { width: min(84vw, 100%); min-height: 0; padding: 1.8vw 2.4vw; gap: 1.4vw; border-radius: 1.6vw; font-size: 3.1vw; line-height: 1.35; letter-spacing: 0.05em; }
+  .game-shell .trick-well-info .primary { font-size: 3.4vw; }
+  .game-shell .trick-well-info .flow-hint { font-size: 2.5vw; line-height: 1.3; }
+  .game-shell .trick-well-info .contract-progress { font-size: 2.8vw; line-height: 1.3; padding-top: 1vw; }
+  .game-shell .trick-well-info .table-flow-btn { font-size: 3vw; line-height: 1.3; padding: 1vw 2.4vw; border-radius: 1.2vw; }
+  .game-shell .table-slots { max-width: 88vw; max-height: 110vw; margin: 0 auto; }
+  .game-shell .t-slot { gap: 1vw; }
+  .game-shell .t-slot-player { font-size: 3vw; line-height: 1.25; padding: 1vw 2vw; gap: 1vw; max-width: 30vw; }
+  .game-shell .t-slot-player .t-slot-name { font-size: 2.5vw; line-height: 1.25; max-width: 18vw; }
+  .game-shell .t-slot-dot { width: 1.6vw; height: 1.6vw; }
+  .game-shell .t-slot-pip { width: 0.8vw; height: 2.4vw; }
+  .game-shell .center-marker { width: 13vw; height: 13vw; }
+  .game-shell .center-glyph { font-size: 6vw; }
+  .game-shell .center-label { font-size: 1.9vw; }
+  .game-shell .bidding-board { min-width: 34vw; max-width: 50vw; padding: 1.6vw 2vw; border-radius: 2vw; }
+  .game-shell .bidding-board-title { font-size: 2.6vw; line-height: 1.3; margin-bottom: 0.6vw; }
+  .game-shell .bidding-board-sub { font-size: 2.4vw; margin-bottom: 0.6vw; }
+  .game-shell .bidding-board .bid-buttons.compact { gap: 1.4vw; margin: 0.6vw 0; }
+  .game-shell .bidding-board .bid-arrow, .game-shell .bidding-board .bid-inc { width: 9vw; height: 5.2vw; min-width: 9vw; font-size: 2.8vw; border-radius: 1vw; }
+  .game-shell .bidding-board .bid-inc { height: 6vw; font-size: 3vw; }
+  .game-shell .bidding-board .bid-pass { width: 9vw; height: 16vw; min-width: 9vw; font-size: 2.8vw; border-radius: 1vw; }
+  .game-shell .bidding-board .bid-summary.compact { font-size: 2.2vw; gap: 1vw; margin-top: 0.6vw; }
+  .game-shell .action-dock { padding: 2.5vw 3vw; padding-bottom: calc(4vw + env(safe-area-inset-bottom, 0px)); }
+  .game-shell .dock-inner { gap: 2.4vw; }
+  .game-shell .status-bar { font-size: 3.2vw; line-height: 1.35; gap: 1.4vw; padding: 1.8vw 2vw; border-radius: 1.4vw; }
+  .game-shell .status-seat { font-size: 2.8vw; line-height: 1.3; gap: 1vw; padding: 1vw 1.8vw; border-radius: 1.2vw; }
+  .game-shell .status-seat .status-dot { width: 1.5vw; height: 1.5vw; }
+  .game-shell .status-seat .status-chip { font-size: 2.4vw; line-height: 1.3; padding: 0.4vw 1vw; border-radius: 0.8vw; }
+  .game-shell .status-seat .badge-turn { font-size: 2.4vw; line-height: 1.3; padding: 0.8vw 1.4vw; }
+  .game-shell .status-bar button { font-size: 3vw; padding: 1.2vw 2.4vw; border-radius: 1.2vw; }
+  .game-shell .my-area { padding: 0.6vw 0; gap: 2vw; }
+  .game-shell .hand-row, .game-shell .vacated-hand { gap: 1.2vw; padding: 1vw 1.4vw; }
+  .game-shell .vacated-hand { padding-top: 5vw; }
+  .game-shell .vacated-tag { font-size: 2.8vw; gap: 1.2vw; }
+  .game-shell .vacated-seat-bot { font-size: 2.2vw; line-height: 1.4; padding: 0.4vw 1.6vw; border-radius: 999px; }
+  .game-shell .vacated-card-btn { padding: 0.6vw; }
+  .game-shell .hand-row .hand-card { padding: 0.4vw; }
+  .game-shell .mobile-admin-toggle { min-height: 9vw; padding: 2vw 4vw; font-size: 3.2vw; gap: 1.6vw; margin-top: 1vw; border-radius: 1.6vw; }
+  .game-shell .mobile-admin-toggle .material-symbols-outlined { font-size: 3.6vw; }
+  .design-shell .site-footer { padding: 0.8vw 3vw; }
+  .design-shell .site-footer-inner { gap: 1.6vw; font-size: 2.2vw; line-height: 1.4; }
+  .design-shell .site-footer .credit-inline { font-size: 2.2vw; }
+
+  /* Hand Review in desktop-mode phones: scale the whole review screen like the game layout. */
+  .review-screen .screen-main {
+    max-width: 100%;
+    padding: 3.4vw 4vw 5vw;
+    gap: 3.2vw;
+    justify-content: flex-start;
+  }
+  .review-screen .review-head { gap: 1.8vw 2.4vw; }
+  .review-screen .review-title { font-size: 4.8vw; line-height: 1.25; }
+  .review-screen .badge-status { padding: 1.2vw 2.4vw; gap: 1vw; border-radius: 1.4vw; font-size: 2.6vw; line-height: 1.35; letter-spacing: 0.04em; }
+  .review-screen .review-scoreboard { gap: 2vw; margin-top: -1vw; }
+  .review-screen .review-score-card { gap: 1.2vw; border-radius: 1.8vw; padding: 1.4vw 2.6vw; font-size: 2.8vw; line-height: 1.35; letter-spacing: 0.04em; }
+  .review-screen .review-score-card .score-val { font-size: 4.6vw; line-height: 1.3; }
+  .review-screen .review-score-card .score-unit { font-size: 2.4vw; }
+  .review-screen .review-host-btn { margin-top: 0; min-height: 8vw; padding: 1.8vw 3.4vw; gap: 1.4vw; font-size: 3.1vw; line-height: 1.3; border-radius: 1.8vw; }
+  .review-screen .review-host-btn .material-symbols-outlined { font-size: 3.8vw; }
+  .review-screen .message-bar { max-width: 88vw; padding: 1.8vw 2.4vw; gap: 1.4vw; border-radius: 1.6vw; font-size: 3vw; line-height: 1.35; }
+  .review-screen .message-bar button { font-size: 2.8vw; padding: 1.2vw 2.4vw; border-radius: 1.2vw; }
+  .review-screen .review-panel { max-width: 94vw; padding: 3vw; border-radius: 2.4vw; }
+  .review-screen .review-table { max-width: 88vw; gap: 1vw; }
+  .review-screen .review-table .ac-trick-table-header,
+  .review-screen .review-table .ac-trick-table-row {
+    font-size: 2.9vw;
+    line-height: 1.3;
+    gap: 1.4vw;
+    padding: 1.4vw 1.8vw;
+    border-radius: 1.4vw;
+    grid-template-columns: 10vw 19vw repeat(4, minmax(0, 1fr));
+  }
+  .review-screen .review-table .ac-trick-table-header { font-size: 2.5vw; letter-spacing: 0.03em; }
+  .review-screen .review-table .ac-tt-pts { font-size: 2.9vw; }
+  .review-screen .review-table .ac-trick-table-header .ac-tt-pts { font-size: 2.5vw; }
+  .review-screen .review-table .team-totals { gap: 0.4vw; }
+  .review-screen .review-table .team-total { font-size: 2.9vw; }
+  .review-screen .review-table .mini-card { font-size: 3vw; padding: 0.8vw 1.4vw; width: 10vw; height: 6vw; border-radius: 1vw; }
+  .review-screen .review-table .mini-card.trick-winner::after { top: -1.6vw; right: -1.6vw; width: 3.6vw; height: 3.6vw; font-size: 2vw; line-height: 3.6vw; }
+  .review-screen .review-table .trick-leader.review-leader { top: -1.2vw; left: -1.2vw; width: 3.2vw; height: 3.2vw; font-size: 2vw; }
+  .review-screen .review-actions .btn-lg { padding: 2.4vw 5vw; font-size: 3.4vw; line-height: 1.3; gap: 1.2vw; border-radius: 1.8vw; }
 }
