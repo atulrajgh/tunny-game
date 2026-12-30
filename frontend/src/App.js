@@ -416,7 +416,7 @@ function App() {
                     <div>
                       <div className="info-row-title">One shared table</div>
                       <div className="info-row-desc">
-                        First to join hosts; the next four deal in at N, S, E and W. Bots fill any open seat when the host is ready.
+                        The first to join hosts; the next four sit North, South, East and West. Bots fill open seats.
                       </div>
                     </div>
                   </div>
@@ -425,16 +425,16 @@ function App() {
                     <div>
                       <div className="info-row-title">Bid 50–200, then set trump</div>
                       <div className="info-row-desc">
-                        The highest bidder names the trump suit and leads the contract; the defenders try to stop them.
+                        Highest bidder names trump and leads the contract.
                       </div>
                     </div>
                   </div>
                   <div className="info-row">
                     <span className="info-dot" />
                     <div>
-                      <div className="info-row-title">Six tricks, HCP decides the hand</div>
+                      <div className="info-row-title">Six tricks, High-Card Points (HCP) decide</div>
                       <div className="info-row-desc">
-                        Make your contract by reaching the HCP target (bid + 100). First team to 12 points wins.
+                        Win tricks to collect points: J 30, 9 18, A 12, 10 10, K 3, Q 2. Reach bid + 100. First team to 12 wins.
                       </div>
                     </div>
                   </div>
