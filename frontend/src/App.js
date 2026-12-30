@@ -365,7 +365,7 @@ function App() {
             {isAdmin && !isSpectator && (
               <button
                 type="button"
-                className="btn btn-secondary review-host-btn"
+                className="mobile-admin-toggle review-host-btn"
                 onClick={() => setMobileAdminOpen(true)}
               >
                 <span className="material-symbols-outlined">tune</span>
