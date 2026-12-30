@@ -362,6 +362,16 @@ function App() {
           <div className="review-head">
             <h2 className="review-title">Hand {gameState.handNumber} Review</h2>
             {gameState.highestBid ? <span className="badge-status">Highest Bid {gameState.highestBid} · {handHCPRequirement(gameState.highestBid)} HCP</span> : null}
+            {isAdmin && !isSpectator && (
+              <button
+                type="button"
+                className="btn btn-secondary review-host-btn"
+                onClick={() => setMobileAdminOpen(true)}
+              >
+                <span className="material-symbols-outlined">tune</span>
+                <span>Host controls</span>
+              </button>
+            )}
           </div>
           <div className="review-scoreboard" aria-label="Match score">
             <div className={`review-score-card team-ns${nsReviewScore >= ewReviewScore ? ' leading' : ''}`}>
@@ -421,6 +431,7 @@ function App() {
             </div>
           )}
         </main>
+        {renderAdminSheet()}
         {renderSiteFooter(true)}
       </div>
     );
@@ -728,11 +739,10 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
 
 
 
-  const stuckSeat = gameState.stuckSeat;
-  const log = gameState.lastHandLog;
-  let controlsMenu = null;
-  let adminPanel = null;
-  if (isAdmin && !isSpectator) {
+  function renderAdminSheet() {
+    if (!isAdmin || isSpectator) return null;
+    const log = gameState.lastHandLog;
+    const tableFull = Object.keys(gameState.positions || {}).length === 4;
     const humanSpectators = (gameState.spectators || []).filter(s => !s.isBot);
     const botSpectators = (gameState.spectators || []).filter(s => s.isBot);
     const trickOrder = ['N', 'S', 'E', 'W'];
@@ -764,7 +774,7 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
       if (!observerMap.has(s.id)) observerMap.set(s.id, s);
     }
     const observers = [...observerMap.values()];
-    controlsMenu = (
+    const controlsMenu = (
       <>
         <button className="ac-menu-btn" onClick={() => setCtrlMenuOpen(o => !o)}>
           Controls <span aria-hidden="true">{ctrlMenuOpen ? '▴' : '▾'}</span>
@@ -817,7 +827,7 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
       );
     };
     const hostMeta = adminMeta(hostSeated ? gameState.me : null, hostSeated ? myPos : '');
-    adminPanel = (
+    const adminPanel = (
       <div className="admin-panel">
         <div className="admin-head">
           <div>
@@ -1049,7 +1059,31 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
         )}
       </div>
     );
+
+    return (
+      <div
+        className={`admin-sheet-backdrop${mobileAdminOpen ? ' open' : ''}`}
+        onClick={() => setMobileAdminOpen(false)}
+      >
+        <div className="admin-sheet" onClick={(e) => e.stopPropagation()}>
+          <div className="admin-sheet-head">
+            <span>Host controls</span>
+            <button
+              type="button"
+              className="admin-sheet-close"
+              onClick={() => setMobileAdminOpen(false)}
+              aria-label="Close host controls"
+            >
+              <span className="material-symbols-outlined">close</span>
+            </button>
+          </div>
+          {adminPanel}
+        </div>
+      </div>
+    );
   }
+
+  const stuckSeat = gameState.stuckSeat;
 
   const renderStatusMessages = (compact) => (
     <>
@@ -1386,28 +1420,8 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
         )}
       </div>
 
-      {/* Admin Panel (inline on desktop, bottom-sheet popup on phones) */}
-      {adminPanel && (
-        <div
-          className={`admin-sheet-backdrop${mobileAdminOpen ? ' open' : ''}`}
-          onClick={() => setMobileAdminOpen(false)}
-        >
-          <div className="admin-sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="admin-sheet-head">
-              <span>Host controls</span>
-              <button
-                type="button"
-                className="admin-sheet-close"
-                onClick={() => setMobileAdminOpen(false)}
-                aria-label="Close host controls"
-              >
-                <span className="material-symbols-outlined">close</span>
-              </button>
-            </div>
-            {adminPanel}
-          </div>
-        </div>
-      )}
+      {/* Host controls popup */}
+      {renderAdminSheet()}
       {renderSiteFooter(true)}
     </div>
   );

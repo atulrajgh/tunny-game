@@ -1519,7 +1519,9 @@ button { cursor: pointer; }
 /* Review screen */
 .review-screen { text-align: center; }
 .review-title { font-size: 22px; line-height: 28px; font-weight: 600; color: var(--on-surface); }
-.review-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.review-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; }
+.review-host-btn { padding: 6px 12px; font-size: 12px; line-height: 16px; }
+.review-host-btn .material-symbols-outlined { font-size: 16px; }
 .review-scoreboard { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: -8px; }
 .review-score-card {
   display: inline-flex;
