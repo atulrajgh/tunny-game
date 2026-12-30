@@ -65,6 +65,39 @@ th:first-child{color:var(--primary);font-family:'JetBrains Mono',monospace}
 footer{border-top:1px solid var(--outline-variant);background:rgba(26,26,26,.6);padding:16px}
 .footer-inner{max-width:960px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;letter-spacing:.5px;font-weight:600;color:var(--on-surface-variant)}
 .version{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--on-surface-variant);font-variant-numeric:tabular-nums}
+
+@media (min-width:900px) and (max-aspect-ratio:3/5){
+  .header-inner{max-width:100%;padding:2.4vw 4vw;gap:2.4vw}
+  .brand{font-size:3.6vw;gap:1.2vw}
+  .back-btn{font-size:2.8vw;line-height:1.3;padding:1.6vw 2.8vw;gap:1.2vw;border-radius:1.6vw}
+  main{max-width:100%;padding:5.6vw 4vw 9.6vw}
+  .hero{padding:1.6vw 0 4.8vw}
+  .hero h1{font-size:5.4vw;line-height:1.12;letter-spacing:-.02em;margin-bottom:2vw}
+  .sub{font-size:3.2vw;line-height:1.45;max-width:88vw}
+  .quick-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6vw;margin:4vw auto 0;max-width:92vw}
+  .fact{padding:2vw 1.6vw;border-radius:2.4vw}
+  .fact .value{font-size:3.2vw}
+  .fact .label{font-size:2.5vw;letter-spacing:.05em;margin-top:.4vw}
+  section.panel{padding:3.2vw;border-radius:2.4vw;margin-bottom:3.2vw}
+  h2{font-size:3.6vw;line-height:1.25;letter-spacing:-.01em;margin:0 0 2.4vw;padding-bottom:1.6vw}
+  h2:not(:first-child){margin-top:4.8vw}
+  h3{font-size:3vw;line-height:1.3;margin:3.2vw 0 1.2vw}
+  h3:first-of-type{margin-top:1.6vw}
+  p,li{font-size:2.8vw;line-height:1.5;margin-bottom:1.6vw}
+  ul{padding-left:4vw;margin-bottom:2.4vw}
+  .card{font-size:2.7vw;padding:.4vw 1.4vw;border-radius:.8vw}
+  code{font-size:2.5vw;padding:.2vw 1.2vw;border-radius:.8vw}
+  .table-scroll{margin:2.4vw 0}
+  table{min-width:56vw}
+  th,td{padding:1.6vw 2vw;font-size:2.4vw}
+  .note{font-size:2.6vw;line-height:1.45;padding:2vw 2.4vw;border-radius:1.6vw;margin:2.4vw 0}
+  .back-bottom{margin:4.8vw 0 1.6vw}
+  .feedback{margin-top:3.2vw}
+  .feedback .email{font-size:2.6vw;margin-top:.8vw}
+  footer{padding:3.2vw 4vw}
+  .footer-inner{max-width:100%;gap:1.6vw;font-size:2.4vw;letter-spacing:.04em}
+  .version{font-size:2.4vw}
+}
 </style></head><body>
 <header>
   <div class="header-inner">
