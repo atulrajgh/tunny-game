@@ -312,6 +312,7 @@ const cases = [
   ['playing - admin, log + clean audit', base({ state: 'playing', trumpSuit: '♥', trumpRevealed: true, leadSuit: '♠', trickHistory: [trick(0), trick(1)], currentPlayer: { id: 'p-Ann', name: 'Ann', position: 'N' }, lastHandLog: logFor(), handIntegrity: { ok: true, shortSeats: [], orphanCards: [], duplicateTrickCards: [] }, me: adminMe }), 'room_joined'],
   ['playing - redeal pending', base({ state: 'redeal_pending', redealPending: { reason: 'Declarer team holds all 6 trumps' }, redealCount: 2 }), 'room_joined'],
   ['hand review', base({ state: 'hand_review', highestBid: 100, trickHistory: [0, 1, 2, 3, 4, 5].map(trick) }), 'room_joined'],
+  ['hand review - admin (host controls sheet)', base({ state: 'hand_review', highestBid: 100, trickHistory: [0, 1, 2, 3, 4, 5].map(trick), me: adminMe }), 'room_joined'],
   ['game over', base({ state: 'game_over', winner: 'N-S', scores: { 'N-S': 12, 'E-W': 4 } }), 'room_joined'],
 ];
 

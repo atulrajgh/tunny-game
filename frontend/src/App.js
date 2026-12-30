@@ -8,9 +8,26 @@ const SOCKET_URL = process.env.REACT_APP_SOCKET_URL;
 const POSITION_NAMES = { N: 'North', S: 'South', E: 'East', W: 'West' };
 const SUIT_ORDER = { '♠': 0, '♥': 1, '♦': 2, '♣': 3 };
 const RANK_ORDER = { J: 0, '9': 1, A: 2, '10': 3, K: 4, Q: 5 };
+const SUIT_NAMES = { '♠': 'Spades', '♥': 'Hearts', '♦': 'Diamonds', '♣': 'Clubs' };
+const CARD_HCP = { J: 30, '9': 18, A: 12, '10': 10, K: 3, Q: 2 };
 
 function handHCPRequirement(bid) {
   return bid + 100;
+}
+
+// Project the points a completed hand is about to award, using the same rules as
+// confirmHand() on the server.
+function previewHandAward(state) {
+  if (!state || !state.declarer || !state.highestBid) return null;
+  const declarerTeam = ['N', 'S'].includes(state.declarer.position) ? 'N-S' : 'E-W';
+  const defendingTeam = declarerTeam === 'N-S' ? 'E-W' : 'N-S';
+  const declarerHcp = state.teamPoints?.[declarerTeam] || 0;
+  const made = declarerHcp >= handHCPRequirement(state.highestBid);
+  const basePts = state.highestBid >= 100 ? 2 : 1;
+  const winnerTeam = made ? declarerTeam : defendingTeam;
+  let pts = made ? basePts : basePts * 2;
+  if ((state.teamPoints?.[winnerTeam] || 0) >= 300) pts += 2;
+  return { winnerTeam, pts };
 }
 
 function App() {
@@ -25,7 +42,7 @@ function App() {
   const [playerId, setPlayerId] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
   const [isSpectator, setIsSpectator] = useState(false);
-  const [name, setName] = useState(localStorage.getItem('tunny_name') || '');
+  const [name, setName] = useState(localStorage.getItem('tunny_name') || 'test');
   const [error, setError] = useState('');
   const [timedOut, setTimedOut] = useState(null);
   const [incBid, setIncBid] = useState(50);
@@ -33,7 +50,18 @@ function App() {
   const joinedRef = useRef(false);
   const [showHandLog, setShowHandLog] = useState(false);
   const [ctrlMenuOpen, setCtrlMenuOpen] = useState(false);
+  const [mobileAdminOpen, setMobileAdminOpen] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem('tunny_theme');
+    return saved === 'classic' || saved === 'club' ? saved : 'classic';
+  });
   const [version, setVersion] = useState('');
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('tunny_theme', theme);
+  }, [theme]);
 
   const sendOnce = useCallback((type, payload) => {
     if (actionLockRef.current) return;
@@ -155,34 +183,282 @@ function App() {
     socket.emit('create_room', { playerName: name, playerId: localStorage.getItem('tunny_id') || undefined });
   };
 
-  const appHeader = (
-    <div className="app-header">
-      <h1 className="title">♠ TUNNY ♥</h1>
-      <a href="/instructions" target="_blank" className="help-link">How to Play</a>
-      <a href="/demo/tunny-demo.mp4" target="_blank" className="help-link">Watch a demo</a>
-    </div>
+  const renderTopBar = (variant) => {
+    const isGame = variant === 'game' && !!gameState;
+    const trumpVisible = !!gameState?.trumpSuit;
+    const isRedTrump = gameState?.trumpSuit === '♥' || gameState?.trumpSuit === '♦';
+    return (
+      <>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <div className="brand-group">
+            <div className="brand">
+              <span className="brand-suit" aria-hidden="true">♠</span>
+              <span className="brand-name">Tunny Club</span>
+              {!isGame && <span className="brand-suit red" aria-hidden="true">♥</span>}
+            </div>
+            {isGame && <span className="topbar-hand">· Hand {gameState.handNumber}</span>}
+          </div>
+          {isGame ? (
+            <div className="topbar-chips">
+              {gameState.highestBid ? (
+                <div className="chip chip-muted">
+                  <span>Bid</span>
+                  <span className="chip-value">{gameState.highestBid}</span>
+                </div>
+              ) : null}
+              <div className="chip chip-muted">
+                {trumpVisible ? (
+                  <>
+                    <span className={`trump-suit${isRedTrump ? ' red' : ''}`}>{gameState.trumpSuit}</span>
+                    <span>Trump</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="material-symbols-outlined">lock</span>
+                    <span>Trump hidden</span>
+                  </>
+                )}
+              </div>
+            </div>
+          ) : (
+            <nav className="topbar-nav" aria-label="Lobby links">
+              <a className="btn btn-secondary btn-sm" href="/instructions" target="_blank" rel="noreferrer">
+                <span className="material-symbols-outlined">menu_book</span>
+                <span>How to play</span>
+              </a>
+            </nav>
+          )}
+          {isGame && (
+            <div className="topbar-actions">
+              <a className="icon-btn" href="/instructions" target="_blank" rel="noreferrer" aria-label="How to play" title="How to play">
+                <span className="material-symbols-outlined">help</span>
+              </a>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setShowSettings(true)}
+                aria-label="Settings"
+                title="Settings"
+              >
+                <span className="material-symbols-outlined">settings</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </header>
+      {showSettings && (
+        <div className="settings-backdrop" onClick={() => setShowSettings(false)}>
+          <div
+            className="settings-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Settings"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="settings-head">
+              <h3>Settings</h3>
+              <button
+                type="button"
+                className="admin-sheet-close"
+                onClick={() => setShowSettings(false)}
+                aria-label="Close settings"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            <div className="settings-section">
+              <div className="settings-label">Theme</div>
+              <div className="theme-options">
+                <button
+                  type="button"
+                  className={`theme-option${theme === 'classic' ? ' selected' : ''}`}
+                  onClick={() => setTheme('classic')}
+                >
+                  <span className="theme-swatches">
+                    <span className="theme-swatch" style={{ background: '#1a5c1a' }} />
+                    <span className="theme-swatch" style={{ background: '#f0c040' }} />
+                    <span className="theme-swatch" style={{ background: '#2d6e2d' }} />
+                  </span>
+                  <span className="theme-option-title">Classic</span>
+                  <span className="theme-option-desc">Green &amp; gold</span>
+                </button>
+                <button
+                  type="button"
+                  className={`theme-option${theme === 'club' ? ' selected' : ''}`}
+                  onClick={() => setTheme('club')}
+                >
+                  <span className="theme-swatches">
+                    <span className="theme-swatch" style={{ background: '#202020' }} />
+                    <span className="theme-swatch" style={{ background: '#60CDFF' }} />
+                    <span className="theme-swatch" style={{ background: '#C3A6EA' }} />
+                  </span>
+                  <span className="theme-option-title">Tunny Club</span>
+                  <span className="theme-option-desc">Dark blue</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+    );
+  };
+
+  const renderSiteFooter = (includeVersion) => (
+    <footer className="site-footer">
+      <div className="site-footer-inner">
+        <p>Real-time multiplayer · N+S vs E+W</p>
+        <div className="footer-right">
+          <span className="credit-inline">
+            Courtesy of <a href="https://render.com/" target="_blank" rel="noreferrer">render.com</a>
+          </span>
+          {includeVersion && version && <span className="version">v{version}</span>}
+        </div>
+      </div>
+    </footer>
   );
 
   // --- Login ---
   if (screen === 'login') {
     return (
-      <div className="app login-screen">
-        {appHeader}
+      <div className="design-shell login-shell">
+        {renderTopBar('lobby')}
         {!socketConnected && <div className="reconnect-banner">Connection lost — reconnecting…</div>}
         {error && <div className="toast error">{error}</div>}
-        <div className="login-box">
-          <input placeholder="Your Name" value={name} onChange={e => setName(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && joinGame()} />
-          <button onClick={joinGame}>Join</button>
-        </div>
-        <div className="credit">This site is brought to you courtesy of <a href="https://render.com/" target="_blank" rel="noreferrer">https://render.com/</a></div>
-        {version && <div className="version">Version {version}</div>}
+        <main className="lobby-main">
+          <div className="lobby-grid">
+            <section className="glass-panel join-panel">
+              <div className="stack-lg">
+                <div className="stack-xs">
+                  <h1 className="display-title">Take a seat at the table</h1>
+                  <p className="lede">
+                    24-card partnership Tunny. First to join hosts the room; the next four deal in as N+S vs E+W.
+                  </p>
+                </div>
+                <form className="form-stack" onSubmit={(e) => { e.preventDefault(); joinGame(); }}>
+                  <label className="field">
+                    <span className="field-label">Your name</span>
+                    <input
+                      type="text"
+                      placeholder="Enter your display name"
+                      value={name}
+                      onChange={e => setName(e.target.value)}
+                      aria-describedby="join-name-hint"
+                    />
+                    <span id="join-name-hint" className="field-hint">Visible to players and observers at the table</span>
+                  </label>
+                  <div className="button-row">
+                    <button type="submit" className="btn btn-primary">
+                      <span>Join table</span>
+                    </button>
+                    <a className="btn btn-secondary" href="/demo/tunny-demo.mp4" target="_blank" rel="noreferrer">
+                      <span className="material-symbols-outlined">play_circle</span>
+                      <span>Watch demo</span>
+                    </a>
+                  </div>
+                </form>
+                <div className="join-theme-row">
+                  <span className="join-theme-label">Theme</span>
+                  <div className="join-theme-options" role="group" aria-label="Theme">
+                    <button
+                      type="button"
+                      className={`theme-pill${theme === 'classic' ? ' selected' : ''}`}
+                      aria-pressed={theme === 'classic'}
+                      onClick={() => setTheme('classic')}
+                    >
+                      <span className="theme-swatches">
+                        <span className="theme-swatch" style={{ background: '#1a5c1a' }} />
+                        <span className="theme-swatch" style={{ background: '#f0c040' }} />
+                      </span>
+                      <span>Classic</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`theme-pill${theme === 'club' ? ' selected' : ''}`}
+                      aria-pressed={theme === 'club'}
+                      onClick={() => setTheme('club')}
+                    >
+                      <span className="theme-swatches">
+                        <span className="theme-swatch" style={{ background: '#202020' }} />
+                        <span className="theme-swatch" style={{ background: '#60CDFF' }} />
+                      </span>
+                      <span>Tunny Club</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div className="rules-strip">
+                <div className="rule-tile">
+                  <span className="rule-value">24</span>
+                  <span className="rule-label">Cards (J–Q)</span>
+                </div>
+                <div className="rule-tile">
+                  <span className="rule-value">300</span>
+                  <span className="rule-label">Total HCP</span>
+                </div>
+                <div className="rule-tile">
+                  <span className="rule-value secondary">50–200</span>
+                  <span className="rule-label">Bid range</span>
+                </div>
+              </div>
+            </section>
+
+            <section className="glass-panel lobby-panel">
+              <div className="stack-md">
+                <div className="panel-head">
+                  <h2 className="panel-title">How the table works</h2>
+                  <span className="badge-status">N+S vs E+W</span>
+                </div>
+                <div className="info-list">
+                  <div className="info-row">
+                    <span className="info-dot" />
+                    <div>
+                      <div className="info-row-title">One shared table</div>
+                      <div className="info-row-desc">
+                        First to join hosts; the next four deal in at N, S, E and W. Bots fill any open seat when the host is ready.
+                      </div>
+                    </div>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-dot secondary" />
+                    <div>
+                      <div className="info-row-title">Bid 50–200, then set trump</div>
+                      <div className="info-row-desc">
+                        The highest bidder names the trump suit and leads the contract; the defenders try to stop them.
+                      </div>
+                    </div>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-dot" />
+                    <div>
+                      <div className="info-row-title">Six tricks, HCP decides the hand</div>
+                      <div className="info-row-desc">
+                        Make your contract by reaching the HCP target (bid + 100). First team to 12 points wins.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <a className="btn btn-secondary btn-block" href="/instructions" target="_blank" rel="noreferrer">
+                <span className="material-symbols-outlined">menu_book</span>
+                <span>Read the full rules</span>
+              </a>
+            </section>
+          </div>
+        </main>
+        {renderSiteFooter(true)}
       </div>
     );
   }
 
   if (!gameState) {
-    return <div className="app"><div className="app-header-wrap">{appHeader}</div><div className="loading">Connecting...</div></div>;
+    return (
+      <div className="design-shell">
+        {renderTopBar('lobby')}
+        <div className="loading">Connecting...</div>
+      </div>
+    );
   }
 
   const { me } = gameState;
@@ -196,55 +472,89 @@ function App() {
   if (gameState.state === 'hand_review' && screen === 'review') {
     const posOrder = ['N', 'S', 'E', 'W'];
     const rows = buildTrickRows(gameState.trickHistory || []);
+    // Show the match score including the points this hand is about to award.
+    // Mirrors confirmHand() scoring so the review totals match once confirmed.
+    const handAward = previewHandAward(gameState);
+    const nsReviewScore = (gameState.scores?.['N-S'] || 0) + (handAward?.winnerTeam === 'N-S' ? handAward.pts : 0);
+    const ewReviewScore = (gameState.scores?.['E-W'] || 0) + (handAward?.winnerTeam === 'E-W' ? handAward.pts : 0);
     return (
-      <div className="app review-screen">
-        {appHeader}
-        <h2 className="review-title">Hand {gameState.handNumber} Review{gameState.highestBid ? <> · Highest Bid: {gameState.highestBid} ({handHCPRequirement(gameState.highestBid)} HCP)</> : ''}</h2>
-        {(error || !isAdmin) && (
-          <div className="message-bar">
-            {error && <span>{error}</span>}
-            {!isAdmin && <span>Waiting for admin to confirm...</span>}
+      <div className="design-shell review-screen">
+        {renderTopBar('game')}
+        <main className="screen-main">
+          <div className="review-head">
+            <h2 className="review-title">Hand {gameState.handNumber} Review</h2>
+            {gameState.highestBid ? <span className="badge-status">Highest Bid {gameState.highestBid} · {handHCPRequirement(gameState.highestBid)} HCP</span> : null}
           </div>
-        )}
-        <div className="ac-trick-table review-table">
-          <div className="ac-trick-table-header">
-            <span className="ac-tt-trick">Trick</span>
-            <span className="ac-tt-pts">Team Totals</span>
-            {posOrder.map(pos => {
-              const p = players.find(x => x.position === pos);
-              return (
-                <span key={pos} className="ac-tt-card">{p?.name || POSITION_NAMES[pos]}{gameState.declarer?.position === pos && gameState.trumpSuit ? <span className={`trump-suit ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : ''}`}>{gameState.trumpSuit}</span> : null}</span>
-              );
-            })}
+          <div className="review-scoreboard" aria-label="Match score">
+            <div className={`review-score-card team-ns${nsReviewScore >= ewReviewScore ? ' leading' : ''}`}>
+              <span className="review-score-team">N+S</span>
+              <span className="score-val">{nsReviewScore}</span>
+              <span className="score-unit">pts</span>
+            </div>
+            <div className={`review-score-card team-ew${ewReviewScore > nsReviewScore ? ' leading' : ''}`}>
+              <span className="review-score-team">E+W</span>
+              <span className="score-val">{ewReviewScore}</span>
+              <span className="score-unit">pts</span>
+            </div>
+            {isAdmin && !isSpectator && (
+              <button
+                type="button"
+                className="mobile-admin-toggle review-host-btn"
+                onClick={() => setMobileAdminOpen(true)}
+              >
+                <span className="material-symbols-outlined">tune</span>
+                <span>Host controls</span>
+              </button>
+            )}
           </div>
-            {rows.map((r, i) => (
-              <div key={i} className={`ac-trick-table-row${r.winner ? ` win-${r.winner === 'N-S' ? 'ns' : 'ew'}` : ''}`}>
-                <span className="ac-tt-trick">{i + 1}</span>
-                <span className="ac-tt-pts team-totals">
-                  <span className="team-total">{r.winner === 'N-S' ? `+${r.ns}` : `+${r.ew}`}</span>
-                </span>
+          {(error || !isAdmin) && (
+            <div className="message-bar">
+              {error && <span>{error}</span>}
+              {!isAdmin && <span>Waiting for admin to confirm...</span>}
+            </div>
+          )}
+          <section className="glass-panel review-panel">
+            <div className="ac-trick-table review-table">
+              <div className="ac-trick-table-header">
+                <span className="ac-tt-trick">Trick</span>
+                <span className="ac-tt-pts">Team Totals</span>
                 {posOrder.map(pos => {
-                  const isWinner = r.winnerPosition === pos;
-                  const isLeader = r.leaderPosition === pos;
+                  const p = players.find(x => x.position === pos);
                   return (
-                    <span key={pos} className="ac-tt-card">
-                      {miniCard(r.cards[pos], isWinner)}
-                      {isLeader && <span className="trick-leader review-leader" title="Started the trick">1</span>}
-                      {!r.cards[pos] && <span className="ac-empty" style={{ padding: 0 }}>—</span>}
-                    </span>
+                    <span key={pos} className="ac-tt-card">{p?.name || POSITION_NAMES[pos]}{gameState.declarer?.position === pos && gameState.trumpSuit ? <span className={`trump-suit ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : ''}`}>{gameState.trumpSuit}</span> : null}</span>
                   );
                 })}
               </div>
-            ))}
-
-        </div>
-        {isAdmin && (
-          <button className="start-btn" onClick={() => sendOnce('confirm_hand')}>
-            Confirm & Next Hand
-          </button>
-        )}
-        <div className="credit">This site is brought to you courtesy of <a href="https://render.com/" target="_blank" rel="noreferrer">https://render.com/</a></div>
-        {version && <div className="version">Version {version}</div>}
+              {rows.map((r, i) => (
+                <div key={i} className={`ac-trick-table-row${r.winner ? ` win-${r.winner === 'N-S' ? 'ns' : 'ew'}` : ''}`}>
+                  <span className="ac-tt-trick">{i + 1}</span>
+                  <span className="ac-tt-pts team-totals">
+                    <span className="team-total">{r.winner === 'N-S' ? `+${r.ns}` : `+${r.ew}`}</span>
+                  </span>
+                  {posOrder.map(pos => {
+                    const isWinner = r.winnerPosition === pos;
+                    const isLeader = r.leaderPosition === pos;
+                    return (
+                      <span key={pos} className="ac-tt-card">
+                        {miniCard(r.cards[pos], isWinner, isLeader)}
+                        {!r.cards[pos] && <span className="ac-empty" style={{ padding: 0 }}>—</span>}
+                      </span>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </section>
+          {isAdmin && (
+            <div className="review-actions">
+              <button className="btn btn-primary btn-lg" onClick={() => sendOnce('confirm_hand')}>
+                Confirm &amp; Next Hand
+              </button>
+            </div>
+          )}
+        </main>
+        {renderAdminSheet()}
+        {renderSiteFooter(true)}
       </div>
     );
   }
@@ -254,30 +564,30 @@ function App() {
     const winnerTeam = gameState.winner;
     const winNames = players.filter(p => p.team === winnerTeam).map(p => p.name).join(' & ');
     return (
-      <div className="app gameover-screen">
-        {appHeader}
-        <h2>Game Over</h2>
-        <div className="winner-banner">{winNames} Win</div>
-        <div className="final-scores">
-          <div className="score-card">
-            <h3>N-S</h3>
-            <div className="score-num">{gameState.scores?.['N-S'] || 0}</div>
-            {players.filter(p => p.team === 'N-S').map(p => <div key={p.id}>{p.name}{gameState.declarer?.id === p.id && gameState.trumpSuit ? <span className={`trump-suit ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : ''}`}>{gameState.trumpSuit}</span> : null}</div>)}
+      <div className="design-shell gameover-screen">
+        {renderTopBar('game')}
+        <main className="screen-main gameover-main">
+          <h2 className="gameover-title">Game Over</h2>
+          <div className="winner-banner">{winNames} Win</div>
+          <div className="final-scores">
+            <div className="score-card">
+              <h3>N-S</h3>
+              <div className="score-num">{gameState.scores?.['N-S'] || 0}</div>
+              {players.filter(p => p.team === 'N-S').map(p => <div key={p.id}>{p.name}{gameState.declarer?.id === p.id && gameState.trumpSuit ? <span className={`trump-suit ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : ''}`}>{gameState.trumpSuit}</span> : null}</div>)}
+            </div>
+            <div className="score-card">
+              <h3>E-W</h3>
+              <div className="score-num">{gameState.scores?.['E-W'] || 0}</div>
+              {players.filter(p => p.team === 'E-W').map(p => <div key={p.id}>{p.name}{gameState.declarer?.id === p.id && gameState.trumpSuit ? <span className={`trump-suit ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : ''}`}>{gameState.trumpSuit}</span> : null}</div>)}
+            </div>
           </div>
-          <div className="score-card">
-            <h3>E-W</h3>
-            <div className="score-num">{gameState.scores?.['E-W'] || 0}</div>
-            {players.filter(p => p.team === 'E-W').map(p => <div key={p.id}>{p.name}{gameState.declarer?.id === p.id && gameState.trumpSuit ? <span className={`trump-suit ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : ''}`}>{gameState.trumpSuit}</span> : null}</div>)}
-          </div>
-          </div>
-          <div className="login-box" style={{ margin: '16px auto 0' }}>
-            <input placeholder="Your Name" value={name} onChange={e => setName(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && joinGame()} />
-            <button onClick={joinGame}>Join</button>
-          </div>
-          <div className="credit">This site is brought to you courtesy of <a href="https://render.com/" target="_blank" rel="noreferrer">https://render.com/</a></div>
-          {version && <div className="version">Version {version}</div>}
-        </div>
+          <form className="login-box gameover-join" onSubmit={(e) => { e.preventDefault(); joinGame(); }}>
+            <input placeholder="Your Name" value={name} onChange={e => setName(e.target.value)} />
+            <button type="submit">Join</button>
+          </form>
+        </main>
+        {renderSiteFooter(true)}
+      </div>
     );
   }
 
@@ -312,12 +622,10 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
 
   // The current "who is acting" line, folded into the unified message bar.
   const currentActionText = [
-    gameState.state === 'waiting' && (tableFull
-      ? (isAdmin ? 'Waiting — the table is full; cut for the dealer' : `${seatedCount}/4 seated — any seated player can cut for the dealer`)
-      : `Only ${seatedCount}/4 seated — assign seats to fill the table`),
-    gameState.state === 'cut' && (isAdmin ? 'Cut complete — start the game to set the dealer' : 'Cut complete — any seated player can start the game'),
-    isBidding && `${curPlayer?.name || 'Someone'} is bidding${isAdmin && vacatedTurnPos ? ' — you bid this seat' : ''}`,
-    isTrump && `${players.find(p => p.position === gameState.declarer?.position)?.name || 'Declarer'} is selecting trump${isAdmin && declarerVacated ? ' — you choose for this seat' : ''}`,
+    isBidding && `${curPlayer?.name || 'Someone'} is bidding${isAdmin && vacatedTurnPos ? ' — you bid this seat' : ''}${highestBid ? ` · High bid ${highestBid}` : ''}`,
+    isTrump && (isDeclarer
+      ? 'Select trump — tap a card from your hand'
+      : `${players.find(p => p.position === gameState.declarer?.position)?.name || 'Declarer'} is selecting trump${isAdmin && declarerVacated ? ' — you choose for this seat' : ''}`),
     gameState.state === 'redeal_pending' && null,
     isPlaying && `${curPlayer?.name || 'Someone'}'s turn${isAdmin && vacatedTurnPos ? ' — you play this seat' : ''}`,
     gameState.state === 'hand_review' && 'Hand review — waiting for admin to confirm',
@@ -329,6 +637,9 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
   const iHoldLeadSuit = !!ledSuit && (me?.hand || []).some(c => c.suit === ledSuit);
   const canTrumpAction = isMyTurn && !!ledSuit && !iHoldLeadSuit;
   const isLastTrick = gameState.trickNumber === 5;
+  const showAskTrump = isPlaying && !isDeclarer && myPos && !gameState.trumpRevealed && canTrumpAction;
+  const showPlayTrump = isPlaying && isDeclarer && myPos && !gameState.trumpRevealed && gameState.trumpCard && isMyTurn &&
+    (isLastTrick || canTrumpAction || (me?.hand || []).length === 0);
 
   // Who set the trump + contract progress ("Need X · made Y" HCP)
   const declarerName = gameState.declarer
@@ -346,6 +657,23 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
     : (lastTrickEntry
       ? lastTrickEntry.cards.map(c => ({ playerId: c.playerId, playerName: c.playerName, position: c.position, card: { suit: c.card.suit, rank: c.card.rank } }))
       : []);
+  const potHcp = shownTrick.reduce((sum, e) => sum + (CARD_HCP[e.card?.rank] || 0), 0);
+  const nsScore = gameState.scores?.['N-S'] || 0;
+  const ewScore = gameState.scores?.['E-W'] || 0;
+  const nsLeading = nsScore >= ewScore;
+  const tableStatusLabel = isPlaying
+    ? `Trick ${gameState.trickNumber + 1} of 6`
+    : isBidding
+      ? (highestBid ? `Bidding · High bid ${highestBid}` : 'Bidding')
+      : isTrump
+        ? 'Trump selection'
+        : gameState.state === 'waiting'
+          ? `Waiting · ${seatedCount}/4 seated`
+          : gameState.state === 'cut'
+            ? 'Cut for dealer'
+            : gameState.state === 'redeal_pending'
+              ? 'Redeal pending'
+              : gameState.state;
 
   // Build table positions relative to viewer (admin has no position — fixed N/E/S/W)
   const ORDER = ['N', 'E', 'S', 'W'];
@@ -357,6 +685,62 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
   }
 
   function playerAtPos(pos) { return players.find(p => p.position === pos); }
+
+  function seatRole(pos) {
+    const dPos = gameState.declarer?.position;
+    if (dPos) {
+      if (dPos === pos) return 'Declarer';
+      const dTeam = ['N', 'S'].includes(dPos) ? 'N-S' : 'E-W';
+      const pTeam = ['N', 'S'].includes(pos) ? 'N-S' : 'E-W';
+      return dTeam === pTeam ? 'Partner' : 'Defender';
+    }
+    return ['N', 'S'].includes(pos) ? 'N+S' : 'E+W';
+  }
+
+  function seatCardCount(p, pos, v) {
+    if (p) {
+      if (p.cardCount != null) return p.cardCount;
+      let n = (p.hand || []).length;
+      if (gameState.trumpCard && gameState.declarer?.id === p.id) n += 1;
+      return n;
+    }
+    if (v) {
+      let n = (v.hand || []).length;
+      if (gameState.trumpCard && gameState.declarer?.position === pos) n += 1;
+      return n;
+    }
+    return 0;
+  }
+
+  function renderSeatPlate(pos, area) {
+    const p = playerAtPos(pos);
+    const v = vacatedAt(pos);
+    const assigned = !!(gameState.positions?.[pos] || p || v);
+    const name = p?.name || v?.playerName || (assigned ? POSITION_NAMES[pos] : 'Open seat');
+    const team = p?.team || v?.team || (['N', 'S'].includes(pos) ? 'N-S' : 'E-W');
+    const isMe = me?.position === pos || (p && p.id === playerId);
+    const isVacated = !!v && !p;
+    const isBot = !!p?.isBot;
+    const offline = !!p && p.online === false;
+    const cards = seatCardCount(p, pos, v);
+    const showCards = cards > 0 && ['cut', 'bidding', 'trump_selection', 'playing', 'redeal_pending'].includes(gameState.state);
+    const activeTurn = curPlayer && curPlayer.position === pos && (isPlaying || isBidding || isTrump);
+    const dotClass = offline || isVacated ? 'offline' : (isBot ? 'secondary' : '');
+    const role = seatRole(pos);
+    const showHcp = area === 'south' && (isPlaying || isBidding || isTrump);
+    return (
+      <div className={`seat-plate seat-plate-${area}${isMe ? ' me' : ''}${activeTurn ? ' active-turn' : ''}${isVacated ? ' vacated' : ''}`}>
+        <span className={`status-dot ${dotClass}`} aria-hidden="true" />
+        <div className="seat-names">
+          <span className="seat-name">{name}</span>
+          <span className="seat-meta">{POSITION_NAMES[pos]} · {role}</span>
+        </div>
+        {isMe && isMyTurn && isPlaying && <span className="badge-turn">Your turn</span>}
+        {showCards && <span className="badge-count">{cards} {cards === 1 ? 'card' : 'cards'}</span>}
+        {showHcp && <span className="seat-hcp">{gameState.teamPoints?.[team] || 0} HCP won</span>}
+      </div>
+    );
+  }
 
   function renderCard(c, small) {
     if (!c) return null;
@@ -378,12 +762,13 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
 
 
 
-  function miniCard(c, isWinner) {
+  function miniCard(c, isWinner, isLeader) {
     if (!c) return null;
     const isRed = c.suit === '♥' || c.suit === '♦';
     return (
       <span className={`mini-card${isWinner ? ' trick-winner' : ''} ${isRed ? 'red' : ''}`}>
         {c.rank}<span className="suit-mark">{c.suit}</span>
+        {isLeader && <span className="trick-leader review-leader" title="Started the trick" aria-label="Started the trick">1</span>}
       </span>
     );
   }
@@ -476,36 +861,43 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
 
 
 
-  const stuckSeat = gameState.stuckSeat;
-  const log = gameState.lastHandLog;
-  let controlsMenu = null;
-  let adminPanel = null;
-  if (isAdmin && !isSpectator) {
+  function renderAdminSheet() {
+    if (!isAdmin || isSpectator) return null;
+    const log = gameState.lastHandLog;
+    const tableFull = Object.keys(gameState.positions || {}).length === 4;
+    const handAward = gameState.state === 'hand_review' ? previewHandAward(gameState) : null;
     const humanSpectators = (gameState.spectators || []).filter(s => !s.isBot);
     const botSpectators = (gameState.spectators || []).filter(s => s.isBot);
     const trickOrder = ['N', 'S', 'E', 'W'];
     const hostSeated = !!myPos;
-    const isBotAt = (pos) => {
-      const pid = gameState.positions?.[pos];
-      const bp = players.find(x => x.id === pid);
-      return !!bp && bp.isBot;
-    };
-    const seatOpenFor = (pos) => !gameState.positions?.[pos] || isBotAt(pos);
+    // Only offer genuinely unoccupied seats in the People list.
+    const seatOpenFor = (pos) => !gameState.positions?.[pos];
     // A seated human can only be moved between seats before the hand starts — moving
     // them mid-hand would leave their old seat empty.
     const canReseatHuman = gameState.state === 'waiting' || gameState.state === 'cut';
-    const seatedBots = players.filter(p => p.isBot);
-    const allBots = [
-      ...seatedBots,
-      ...botSpectators
-    ];
+    // Deduplicate by id and ignore stale seat references: only the player actually
+    // listed for a position in gameState.positions is treated as seated there.
+    const botMap = new Map();
+    for (const b of [...players.filter(p => p.isBot), ...botSpectators]) {
+      if (!b || !b.id) continue;
+      const validPos = b.position && gameState.positions?.[b.position] === b.id ? b.position : null;
+      const candidate = { ...b, position: validPos, team: validPos ? b.team : null };
+      const prev = botMap.get(b.id);
+      if (!prev || (!prev.position && candidate.position)) botMap.set(b.id, candidate);
+    }
+    const allBots = [...botMap.values()];
     // Humans (other than the host) stay listed under Observers whether they hold a seat
     // or not — seating an observer must not make them vanish from the People list.
-    const observers = [
-      ...players.filter(p => !p.isBot && !p.isAdmin),
-      ...humanSpectators.filter(s => !players.some(p => p.id === s.id))
-    ];
-    controlsMenu = (
+    // Vacated seat placeholders are not people and are excluded.
+    const observerMap = new Map();
+    for (const p of players.filter(p => !p.isBot && !p.isAdmin && !p.vacated)) {
+      observerMap.set(p.id || `pos:${p.position}`, p);
+    }
+    for (const s of humanSpectators) {
+      if (!observerMap.has(s.id)) observerMap.set(s.id, s);
+    }
+    const observers = [...observerMap.values()];
+    const controlsMenu = (
       <>
         <button className="ac-menu-btn" onClick={() => setCtrlMenuOpen(o => !o)}>
           Controls <span aria-hidden="true">{ctrlMenuOpen ? '▴' : '▾'}</span>
@@ -531,21 +923,72 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
         )}
       </>
     );
-    adminPanel = (
+    const adminMeta = (p, posOverride) => {
+      let pos = posOverride || p?.position || '';
+      // Ignore a seat reference that does not match the live positions map.
+      if (pos && !posOverride && p?.id && gameState.positions?.[pos] !== p.id) pos = '';
+      const teamCls = pos ? (['N', 'S'].includes(pos) ? 'team-ns' : 'team-ew') : '';
+      const teamLabel = pos ? (teamCls === 'team-ns' ? 'N+S' : 'E+W') : '';
+      let count = 0;
+      if (pos && p) {
+        const pp = posOverride && p.position !== pos ? { ...p, position: pos } : p;
+        count = seatCardCount(pp, pos, vacatedAt(pos));
+      }
+      const teamKey = pos ? (teamCls === 'team-ns' ? 'N-S' : 'E-W') : null;
+      let won = p?.wonPoints || 0;
+      let games = p?.gamesPlayed || 0;
+      if (handAward && pos) {
+        games += 1;
+        if (teamKey === handAward.winnerTeam) won += handAward.pts;
+      }
+      return { pos, teamCls, teamLabel, count, won, games };
+    };
+    const renderAdminHand = (count, teamCls) => {
+      if (!count) return <span className="ac-hand-empty" aria-hidden="true" />;
+      return (
+        <span className={`ac-hand-count${teamCls ? ' ' + teamCls : ''}`} title={`${count} ${count === 1 ? 'card' : 'cards'}`}>
+          <span className="ac-hand-pips">
+            {Array.from({ length: Math.min(count, 6) }).map((_, i) => (
+              <span key={i} className="ac-hand-pip" />
+            ))}
+          </span>
+          <span className="ac-hand-num">{count}</span>
+        </span>
+      );
+    };
+    const hostMeta = adminMeta(hostSeated ? gameState.me : null, hostSeated ? myPos : '');
+    const adminPanel = (
       <div className="admin-panel">
+        <div className="admin-head">
+          <div>
+            <h2>Host &amp; Table Controls</h2>
+            <p>Player hands stay hidden to the host unless a seat is vacated or timed out.</p>
+          </div>
+          <div className="admin-head-actions">{controlsMenu}</div>
+        </div>
         <div className="ac-grid">
-          {/* Left: People */}
+          {/* One unified People list: seat position + coloured hand count on each row */}
           <div className="ac-panel">
             <div className="ac-panel-header">
               <h3>People</h3>
-              <div className="ac-panel-actions">
-                {isAdmin && controlsMenu}
-              </div>
             </div>
-            <div style={{ fontSize: 11, color: '#a0d0a0', marginBottom: 6 }}>Host</div>
-            <div className="ac-player-row">
+            <div className="ac-people-cols" aria-hidden="true">
+              <span />
+              <span>Player</span>
+              <span>Cards</span>
+              <span>Won</span>
+              <span>Games</span>
+              <span>Team</span>
+              <span />
+            </div>
+            <div className="ac-group-label">Host</div>
+            <div className={`ac-player-row${hostMeta.teamCls ? ' ' + hostMeta.teamCls : ''}`}>
+              <span className={`ac-pos-badge ${hostMeta.teamCls || 'empty'}`} title="Seat">{hostMeta.pos || '–'}</span>
               <span className="ac-name">You <span className="host-tag">HOST</span></span>
-              <span className="ac-team">{hostSeated ? (gameState.me?.team || '—') : '—'}</span>
+              {renderAdminHand(hostMeta.count, hostMeta.teamCls)}
+              <span className="ac-stat" title="Points won"><span className="ac-stat-label">Won </span><span className="ac-stat-val">{hostMeta.won}</span></span>
+              <span className="ac-stat" title="Games played"><span className="ac-stat-label">Games </span><span className="ac-stat-val">{hostMeta.games}</span></span>
+              <span className="ac-team">{hostMeta.teamLabel || 'Unseated'}</span>
               <div className="ac-actions">
                 {hostSeated ? (
                   <button className="ac-btn gray" onClick={() => sendOnce('admin_stand')}>Leave Seat</button>
@@ -559,64 +1002,78 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                 )}
               </div>
             </div>
-            <div style={{ fontSize: 11, color: '#a0d0a0', margin: '10px 0 6px 0' }}>Bots</div>
+            <div className="ac-group-label">Bots</div>
             {allBots.length === 0 ? (
               <div className="ac-empty">No bots</div>
             ) : (
-              allBots.map(b => (
-                <div key={b.id} className="ac-player-row">
-                  <span className="ac-name">{b.name}<span className="bot-tag">BOT</span>{b.online === false ? <span className="offline-tag">reconnecting</span> : null}</span>
-                  <span className="ac-team">{b.position ? `@${b.position}` : 'Unseated'}</span>
-                  <div className="ac-actions">
-                    {!b.position && !tableFull && ['N','S','E','W'].filter(seatOpenFor).map(pos => (
-                      <button key={pos} className="ac-btn green pos"
-                        onClick={() => {
-                          if (botSpectators.find(s=>s.id===b.id)) sendOnce('promote_to_player', { spectatorId: b.id, position: pos });
-                          else sendOnce('assign_position', { playerId: b.id, position: pos });
-                        }}>
-                        {pos}
-                      </button>
-                    ))}
-                    {b.position && isAdmin && b.id !== playerId ? (
-                      <button className="ac-btn red pos" title="Return to the bot pool"
-                        onClick={() => sendOnce('kick_player', { targetId: b.id })}>✕</button>
-                    ) : null}
+              allBots.map(b => {
+                const meta = adminMeta(b);
+                return (
+                  <div key={b.id} className={`ac-player-row${meta.teamCls ? ' ' + meta.teamCls : ''}`}>
+                    <span className={`ac-pos-badge ${meta.teamCls || 'empty'}`} title="Seat">{meta.pos || '–'}</span>
+                    <span className="ac-name">{b.name}<span className="bot-tag">BOT</span>{b.online === false ? <span className="offline-tag">reconnecting</span> : null}</span>
+                    {renderAdminHand(meta.count, meta.teamCls)}
+                    <span className="ac-stat" title="Points won"><span className="ac-stat-label">Won </span><span className="ac-stat-val">{meta.won}</span></span>
+                    <span className="ac-stat" title="Games played"><span className="ac-stat-label">Games </span><span className="ac-stat-val">{meta.games}</span></span>
+                    <span className="ac-team">{meta.teamLabel || 'Unseated'}</span>
+                    <div className="ac-actions">
+                      {!b.position && !tableFull && ['N','S','E','W'].filter(seatOpenFor).map(pos => (
+                        <button key={pos} className="ac-btn green pos"
+                          onClick={() => {
+                            if (botSpectators.find(s=>s.id===b.id)) sendOnce('promote_to_player', { spectatorId: b.id, position: pos });
+                            else sendOnce('assign_position', { playerId: b.id, position: pos });
+                          }}>
+                          {pos}
+                        </button>
+                      ))}
+                      {b.position && isAdmin && b.id !== playerId ? (
+                        <button className="ac-btn red pos" title="Return to the bot pool"
+                          onClick={() => sendOnce('kick_player', { targetId: b.id })}>✕</button>
+                      ) : null}
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
-            <div style={{ fontSize: 11, color: '#a0d0a0', margin: '10px 0 6px 0' }}>Observers</div>
+            <div className="ac-group-label">Observers</div>
             {observers.length === 0 ? (
               <div className="ac-empty">None</div>
             ) : (
-              observers.map(s => (
-                <div key={s.id} className="ac-player-row">
-                  <span className="ac-name">{s.name}{s.isBot ? <span className="bot-tag">BOT</span> : null}</span>
-                  <span className="ac-team">{s.position ? `@${s.position}` : 'Unseated'}</span>
-                  <div className="ac-actions">
-                    {(!s.position || canReseatHuman) && ['N','S','E','W'].filter(seatOpenFor).map(pos => (
-                      <button key={pos} className="ac-btn green pos"
-                        onClick={() => {
-                          if (players.some(p => p.id === s.id)) sendOnce('assign_position', { playerId: s.id, position: pos });
-                          else sendOnce('promote_to_player', { spectatorId: s.id, position: pos });
-                        }}>
-                        {pos}
-                      </button>
-                    ))}
-                    {isAdmin && s.id !== playerId && players.some(p => p.id === s.id) && (
-                      <button className="ac-btn red pos" title={s.position ? 'Leave seat' : 'Remove from table'}
-                        onClick={() => sendOnce('kick_player', { targetId: s.id })}>✕</button>
-                    )}
+              observers.map(s => {
+                const meta = adminMeta(s);
+                return (
+                  <div key={s.id} className={`ac-player-row${meta.teamCls ? ' ' + meta.teamCls : ''}`}>
+                    <span className={`ac-pos-badge ${meta.teamCls || 'empty'}`} title="Seat">{meta.pos || '–'}</span>
+                    <span className="ac-name">{s.name}{s.isBot ? <span className="bot-tag">BOT</span> : null}</span>
+                    {renderAdminHand(meta.count, meta.teamCls)}
+                    <span className="ac-stat" title="Points won"><span className="ac-stat-label">Won </span><span className="ac-stat-val">{meta.won}</span></span>
+                    <span className="ac-stat" title="Games played"><span className="ac-stat-label">Games </span><span className="ac-stat-val">{meta.games}</span></span>
+                    <span className="ac-team">{meta.teamLabel || 'Unseated'}</span>
+                    <div className="ac-actions">
+                      {(!s.position || canReseatHuman) && ['N','S','E','W'].filter(seatOpenFor).map(pos => (
+                        <button key={pos} className="ac-btn green pos"
+                          onClick={() => {
+                            if (players.some(p => p.id === s.id)) sendOnce('assign_position', { playerId: s.id, position: pos });
+                            else sendOnce('promote_to_player', { spectatorId: s.id, position: pos });
+                          }}>
+                          {pos}
+                        </button>
+                      ))}
+                      {isAdmin && s.id !== playerId && players.some(p => p.id === s.id) && (
+                        <button className="ac-btn red pos" title={s.position ? 'Leave seat' : 'Remove from table'}
+                          onClick={() => sendOnce('kick_player', { targetId: s.id })}>✕</button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
 
         {/* Live Tricks + Scores */}
-        <div className="ac-panel ac-wide" style={{ marginTop: 12 }}>
-          <h3>Tricks & Scores <span style={{ fontWeight: 400, fontSize: 11, color: '#a0d0a0' }}>(live)</span></h3>
+        <div className="ac-panel ac-wide">
+          <h3>Tricks &amp; Scores <span className="ac-panel-sub">(live)</span></h3>
           {(gameState.trickHistory?.length > 0 || gameState.currentTrick?.length > 0) ? (
             <div className="ac-trick-table ac-review-style">
               <div className="ac-trick-table-header">
@@ -640,8 +1097,7 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                     const isCurrentLeader = gameState.currentTrick.length > 0 && gameState.currentTrick[0]?.position === pos;
                     return (
                       <span key={pos} className="ac-tt-card">
-                        {miniCard(entry?.card)}
-                        {isCurrentLeader && <span className="trick-leader review-leader" title="Started the trick">1</span>}
+                        {miniCard(entry?.card, false, isCurrentLeader)}
                         {!entry?.card && <span className="ac-empty" style={{ padding: 0 }}>·</span>}
                       </span>
                     );
@@ -662,8 +1118,7 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                     const isLeader = r.leaderPosition === pos;
                     return (
                       <span key={pos} className="ac-tt-card">
-                        {miniCard(entry?.card, isWinner)}
-                        {isLeader && <span className="trick-leader review-leader" title="Started the trick">1</span>}
+                        {miniCard(entry?.card, isWinner, isLeader)}
                         {!entry?.card && <span className="ac-empty" style={{ padding: 0 }}>—</span>}
                       </span>
                     );
@@ -679,8 +1134,8 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
         </div>
         {/* Hand Log — the complete trace of the current/latest hand */}
         {showHandLog && (
-        <div className="ac-panel ac-wide" style={{ marginTop: 12 }}>
-          <h3>Hand Log <span style={{ fontWeight: 400, fontSize: 11, color: '#a0d0a0' }}>(debug)</span></h3>
+        <div className="ac-panel ac-wide">
+          <h3>Hand Log <span className="ac-panel-sub">(debug)</span></h3>
 
           {log ? (
             <>
@@ -749,10 +1204,34 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
         )}
       </div>
     );
+
+    return (
+      <div
+        className={`admin-sheet-backdrop${mobileAdminOpen ? ' open' : ''}`}
+        onClick={() => setMobileAdminOpen(false)}
+      >
+        <div className="admin-sheet" onClick={(e) => e.stopPropagation()}>
+          <div className="admin-sheet-head">
+            <span>Host controls</span>
+            <button
+              type="button"
+              className="admin-sheet-close"
+              onClick={() => setMobileAdminOpen(false)}
+              aria-label="Close host controls"
+            >
+              <span className="material-symbols-outlined">close</span>
+            </button>
+          </div>
+          {adminPanel}
+        </div>
+      </div>
+    );
   }
 
-  const messageBar = currentActionText || !socketConnected || error || gameState.redealPending || timedOut || stuckSeat || (isMyTurn && isPlaying && !isSpectator) ? (
-    <div className={'message-bar' + (error ? ' error' : '')}>
+  const stuckSeat = gameState.stuckSeat;
+
+  const renderStatusMessages = (compact) => (
+    <>
       {!socketConnected && <span>Connection lost — reconnecting…</span>}
       {error && <span>{error}</span>}
       {stuckSeat && (
@@ -767,32 +1246,6 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
           <button className="action-btn" disabled={!canStartFlow} onClick={() => sendOnce('redeal')}>Redeal</button>
         </span>
       )}
-      {gameState.state === 'waiting' && (
-        <span className="flow-msg">
-          {!tableFull && (
-            <>
-              <button className="action-btn" disabled={!assignSeatsEnabled}
-                onClick={() => sendOnce('assign_seats')}>Assign Seats</button>
-              {!isAdmin && <span className="flow-hint"> (admin only)</span>}
-              <span className="flow-hint"> — or seat players/bots from the People list</span>
-            </>
-          )}
-          {tableFull && (
-            <>
-              <button className="action-btn" disabled={!canStartFlow || humanSeated < 1}
-                onClick={() => sendOnce('start_game')}>Determine Dealer</button>
-              {!canStartFlow && <span className="flow-hint"> (seated players only)</span>}
-            </>
-          )}
-        </span>
-      )}
-      {gameState.state === 'cut' && (
-        <span className="flow-msg">
-          <button className="action-btn" disabled={!canStartFlow}
-            onClick={() => sendOnce('cut_done')}>Start Game</button>
-          {!canStartFlow && <span className="flow-hint"> (seated players only)</span>}
-        </span>
-      )}
       {timedOut && (
         <span className="timeout-msg">
           {timedOut.playerId ? `${timedOut.playerName} timed out!` : `${timedOut.playerName}'s seat needs you!`}
@@ -802,149 +1255,236 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
           {isAdmin && !timedOut.playerId && <span> — play their seat below</span>}
         </span>
       )}
-      {currentActionText && <span className="current-action-msg">{currentActionText}</span>}
-      {isMyTurn && isPlaying && !isSpectator && <span className="your-turn-msg">Your turn!</span>}
+      {compact && isPlaying && isMyTurn && !isSpectator && ledSuit && (
+        <span className="mobile-follow-hint">
+          Follow <strong>{ledSuit} {SUIT_NAMES[ledSuit] || ''}</strong> or tap a card
+        </span>
+      )}
+      {currentActionText && !(compact && isMyTurn && isPlaying && !isSpectator) && <span className="current-action-msg">{currentActionText}</span>}
+      {isMyTurn && isPlaying && !isSpectator && !compact && <span className="your-turn-msg">Your turn!</span>}
+    </>
+  );
+
+  const myTeam = me?.team || (myPos ? (['N', 'S'].includes(myPos) ? 'N-S' : 'E-W') : null);
+  const showMySeat = !!me && !!myPos && !isSpectator && !me.isBot;
+  const myCards = showMySeat ? seatCardCount(playerAtPos(myPos), myPos, vacatedAt(myPos)) : 0;
+  const myHcp = myTeam ? (gameState.teamPoints?.[myTeam] || 0) : 0;
+  const hasAnyMessage = !!(currentActionText || !socketConnected || error || gameState.redealPending || timedOut || stuckSeat || (isMyTurn && isPlaying && !isSpectator));
+  const myTurnHighlight = !!(!isSpectator && ((isTrump && isDeclarer) || (isMyTurn && (isPlaying || isBidding))));
+  const dockTeamClass = myTeam === 'N-S' ? ' team-ns' : (myTeam === 'E-W' ? ' team-ew' : '');
+  const mobileStatus = (showMySeat || hasAnyMessage) ? (
+    <div className={`status-bar${error ? ' error' : ''}`}>
+      {showMySeat && (
+        <div className={`status-seat team-${myTeam === 'N-S' ? 'ns' : 'ew'}`}>
+          <span className="status-dot" aria-hidden="true" />
+          <span className="status-name">{me.name}</span>
+          <span className="status-role">{POSITION_NAMES[myPos]} · {seatRole(myPos)}</span>
+          {myCards > 0 && <span className="status-chip">{myCards} cards</span>}
+          {(isPlaying || isBidding || isTrump) && <span className="status-chip">{myHcp} HCP</span>}
+          {((isMyTurn && isPlaying) || (isTrump && isDeclarer)) && (
+            <span className="badge-turn">{isTrump ? 'Choose trump' : 'Your turn'}</span>
+          )}
+        </div>
+      )}
+      {hasAnyMessage && <div className="status-messages">{renderStatusMessages(true)}</div>}
     </div>
   ) : null;
 
   return (
-    <div className="app game-table">
-      {appHeader}
-      <div className="table-cross">
-        {/* State messages — top-center */}
-        <div className="tc-north"></div>
+    <div className="design-shell game-shell">
+      {renderTopBar('game')}
 
-        {/* West */}
-        <div className="tc-west"></div>
-
-        {/* Center table */}
-        <div className="tc-table">
-          <div className="table-slots">
-            <div className="score-corner score-ns-game">
-              <div className="score-corner-label ns">N-S</div>
-              <div className="score-corner-value">{gameState.scores?.['N-S'] || 0}</div>
-            </div>
-            <div className="score-corner score-ew-game">
-              <div className="score-corner-label ew">E-W</div>
-              <div className="score-corner-value">{gameState.scores?.['E-W'] || 0}</div>
-            </div>
-            <div className="score-corner score-ns-hand">
-              <div className="score-corner-label ns">N-S</div>
-              <div className="score-corner-sub">HCP</div>
-              <div className="score-corner-value">{gameState.teamPoints?.['N-S'] || 0}</div>
-            </div>
-            <div className="score-corner score-ew-hand">
-              <div className="score-corner-label ew">E-W</div>
-              <div className="score-corner-sub">HCP</div>
-              <div className="score-corner-value">{gameState.teamPoints?.['E-W'] || 0}</div>
-            </div>
-            {gameState.trumpRevealed && gameState.trumpSuit && (
-              <div className={`trump-center ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : 'black'}`}>
-                {gameState.trumpSuit}
+      <main className="game-main">
+        <div className="table-rail">
+          <div className="table-felt">
+            <div className="felt-scorebar">
+              <div className={`table-score${nsLeading ? ' leading' : ''}`}>
+                <span>N+S</span>
+                <span className="score-val">{nsScore} pts</span>
               </div>
-            )}
-            {isBidding && (
-              <div className="bidding-board">
-                <div className="bidding-board-title">Bidding{gameState.highestBid ? ` · ${gameState.highestBid}` : ''}</div>
-                {isMyTurn || (isAdmin && (vacatedTurnPos || timedOutTurn)) ? (
-                  <>
-                    {isAdmin && (vacatedPlayer || timedOutTurn) && <div className="bidding-board-sub">for {curPlayer?.name}</div>}
-                    {isMyTurn && (
-                      <div className="bid-buttons compact">
-                        <button onClick={() => sendOnce('bid', { bid: 'pass' })} className="bid-pass">Pass</button>
-                        <div className="bid-stepper">
-                          <button onClick={() => setIncBid(v => Math.min(v + 10, 200))} className="bid-arrow up" aria-label="Increase bid">▲</button>
-                          <button onClick={placeMyBid} className="bid-inc">{incBid}</button>
-                          <button onClick={() => setIncBid(v => Math.max(Math.max(50, (highestBid || 0) + 10), v - 10))} className="bid-arrow down" aria-label="Decrease bid">▼</button>
+              <div className={`table-score${!nsLeading ? ' leading' : ''}`}>
+                <span>E+W</span>
+                <span className="score-val">{ewScore} pts</span>
+              </div>
+            </div>
+            <div className="felt-middle">
+              <div className="trick-well">
+                {!isBidding && (
+                  <div className="trick-well-info">
+                    <span>{isPlaying && gameState.handNumber > 0 ? `Hand ${gameState.handNumber} · ` : ''}{tableStatusLabel}</span>
+                    {gameState.state === 'waiting' && (!tableFull ? (
+                      <>
+                        <button className="table-flow-btn" disabled={!assignSeatsEnabled}
+                          onClick={() => sendOnce('assign_seats')}>Assign Seats</button>
+                        {!isAdmin && <span className="flow-hint">admin only</span>}
+                      </>
+                    ) : (
+                      <>
+                        <button className="table-flow-btn" disabled={!canStartFlow || humanSeated < 1}
+                          onClick={() => sendOnce('start_game')}>Determine Dealer</button>
+                        {(!canStartFlow || humanSeated < 1) && <span className="flow-hint">seated human required</span>}
+                      </>
+                    ))}
+                    {gameState.state === 'cut' && (
+                      <>
+                        <button className="table-flow-btn" disabled={!canStartFlow}
+                          onClick={() => sendOnce('cut_done')}>Start Game</button>
+                        {!canStartFlow && <span className="flow-hint">seated players only</span>}
+                      </>
+                    )}
+                    {isPlaying && (
+                      <>
+                        <span>· HCP in pot:</span>
+                        <span className="primary">{potHcp}</span>
+                      </>
+                    )}
+                    {isPlaying && gameState.declarer && (
+                      <span className="contract-progress">
+                        {gameState.trumpSuit ? (
+                          <>Trump <span className={`trump-suit ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : ''}`}>{gameState.trumpSuit}</span> set by {declarerName}</>
+                        ) : (
+                          <>Trump set by {declarerName}</>
+                        )}
+                        {contractNeed ? ` · Need ${contractNeed} HCP · made ${gameState.teamPoints?.[declarerTeamPos] || 0}` : ''}
+                      </span>
+                    )}
+                  </div>
+                )}
+                <div className="table-slots">
+                  {gameState.trumpRevealed && gameState.trumpSuit ? (
+                    <div className={`center-marker trump-center ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : 'black'}`}>
+                      <span className="center-glyph">{gameState.trumpSuit}</span>
+                      <span className="center-label">Trump</span>
+                    </div>
+                  ) : isPlaying && ledSuit ? (
+                    <div className="center-marker lead-center">
+                      <span className="center-glyph">{ledSuit}</span>
+                      <span className="center-label">Lead</span>
+                    </div>
+                  ) : null}
+                  {isBidding && (
+                    <div className="bidding-board">
+                      <div className="bidding-board-title">Bidding{gameState.highestBid ? ` · ${gameState.highestBid}` : ''}</div>
+                      {isMyTurn || (isAdmin && (vacatedTurnPos || timedOutTurn)) ? (
+                        <>
+                          {isAdmin && (vacatedPlayer || timedOutTurn) && <div className="bidding-board-sub">for {curPlayer?.name}</div>}
+                          {isMyTurn && (
+                            <div className="bid-buttons compact">
+                              <button onClick={() => sendOnce('bid', { bid: 'pass' })} className="bid-pass">Pass</button>
+                              <div className="bid-stepper">
+                                <button onClick={() => setIncBid(v => Math.min(v + 10, 200))} className="bid-arrow up" aria-label="Increase bid">▲</button>
+                                <button onClick={placeMyBid} className="bid-inc">{incBid}</button>
+                                <button onClick={() => setIncBid(v => Math.max(Math.max(50, (highestBid || 0) + 10), v - 10))} className="bid-arrow down" aria-label="Decrease bid">▼</button>
+                              </div>
+                            </div>
+                          )}
+                          {isAdmin && (vacatedPlayer || timedOutTurn) && (
+                            <div className="bid-buttons compact">
+                              {vacatedPlayer && (
+                                <div className="bid-stepper">
+                                  <button onClick={() => setIncBid(v => Math.min(v + 10, 200))} className="bid-arrow up" aria-label="Increase bid">▲</button>
+                                  <button onClick={() => sendOnce('admin_play', { position: vacatedPlayer.position, card: incBid })} className="bid-inc">{incBid}</button>
+                                  <button onClick={() => setIncBid(v => Math.max(Math.max(50, (highestBid || 0) + 10), v - 10))} className="bid-arrow down" aria-label="Decrease bid">▼</button>
+                                </div>
+                              )}
+                              {timedOutTurn && (
+                                <div className="bid-stepper">
+                                  <button onClick={() => setIncBid(v => Math.min(v + 10, 200))} className="bid-arrow up" aria-label="Increase bid">▲</button>
+                                  <button onClick={() => { setTimedOut(null); sendOnce('admin_play', { targetId: timedOutHand.playerId, card: incBid }); }} className="bid-inc">{incBid}</button>
+                                  <button onClick={() => setIncBid(v => Math.max(Math.max(50, (highestBid || 0) + 10), v - 10))} className="bid-arrow down" aria-label="Decrease bid">▼</button>
+                                </div>
+                              )}
+                              <button onClick={() => {
+                                const payload = vacatedPlayer
+                                  ? { position: vacatedPlayer.position, card: 'pass' }
+                                  : { targetId: timedOutHand.playerId, card: 'pass' };
+                                setTimedOut(null);
+                                sendOnce('admin_play', payload);
+                              }} className="bid-pass">Pass</button>
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div className="bid-buttons compact">
+                          <button className="bid-pass" disabled>Pass</button>
+                          <div className="bid-stepper">
+                            <button className="bid-arrow up" disabled aria-label="Increase bid">▲</button>
+                            <button className="bid-inc" disabled>{incBid}</button>
+                            <button className="bid-arrow down" disabled aria-label="Decrease bid">▼</button>
+                          </div>
+                        </div>
+                      )}
+                      <div className="bid-summary compact">{players.map(p => <span key={p.id || p.position} className="bid-summary-item">{p.position}:{p.bid || '—'}</span>)}</div>
+                    </div>
+                  )}
+                  {['n','e','s','w'].map(side => {
+                    const pos = side === 'n' ? posOrder[0] : side === 'e' ? posOrder[1] : side === 's' ? posOrder[2] : posOrder[3];
+                    const p = playerAtPos(pos);
+                    const v = vacatedAt(pos);
+                    const cutEntry = (gameState.cutCards || []).find(c => c.position === pos);
+                    const myCut = me?.position === pos && me.cutCard ? { card: me.cutCard, name: me.name } : null;
+                    const cutCard = cutEntry?.card || myCut?.card || null;
+                    const trickEntry = (shownTrick || []).find(t => t.position === pos);
+                    const trickCard = trickEntry?.card || null;
+                    const card = cutCard || trickCard;
+                    const assigned = !!(gameState.positions?.[pos] || p || cutEntry || myCut);
+                    const name = p?.name || cutEntry?.name || myCut?.name || (assigned ? POSITION_NAMES[pos] : '');
+                    const bidVal = isBidding && p ? (p.bid === 'pass' ? 'Pass' : (p.bid != null ? p.bid : '—')) : null;
+                    const slotTeam = p?.team || v?.team || (['N', 'S'].includes(pos) ? 'N-S' : 'E-W');
+                    const slotCards = seatCardCount(p, pos, v);
+                    const slotMe = me?.position === pos || (p && p.id === playerId);
+                    const slotActive = curPlayer && curPlayer.position === pos && (isPlaying || isBidding || isTrump);
+                    const hasSlotPlayer = !!(p || cutEntry || myCut);
+                    return (
+                      <div key={side} className={`t-slot t-slot-${side}`}>
+                        {hasSlotPlayer && (
+                          <div
+                            className={`t-slot-player team-${slotTeam === 'N-S' ? 'ns' : 'ew'}${slotActive ? ' active' : ''}${slotMe ? ' me' : ''}`}
+                            title={`${name} · ${POSITION_NAMES[pos]} · ${seatRole(pos)}${slotCards ? ` · ${slotCards} cards` : ''}`}
+                          >
+                            <span className="t-slot-dot" aria-hidden="true" />
+                            <span className="t-slot-name">{slotMe ? 'You' : name}</span>
+                            {slotCards > 0 && (
+                              <span className="t-slot-hand" aria-label={`${slotCards} cards`}>
+                                {Array.from({ length: Math.min(slotCards, 6) }).map((_, pi) => (
+                                  <span key={pi} className="t-slot-pip" />
+                                ))}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                        {name && (card || bidVal !== null) ? <div className="t-slot-name desktop-slot-name">{name}</div> : null}
+                        <div className="t-slot-card">
+                          {card ? renderCard(card, true) : bidVal !== null ? <div className="t-slot-bid">{bidVal}</div> : <div className="t-slot-outline" />}
                         </div>
                       </div>
-                    )}
-                    {isAdmin && (vacatedPlayer || timedOutTurn) && (
-                      <div className="bid-buttons compact">
-                        {vacatedPlayer && (
-                          <>
-                            <div className="bid-stepper">
-                              <button onClick={() => setIncBid(v => Math.min(v + 10, 200))} className="bid-arrow up" aria-label="Increase bid">▲</button>
-                              <button onClick={() => sendOnce('admin_play', { position: vacatedPlayer.position, card: incBid })} className="bid-inc">{incBid}</button>
-                              <button onClick={() => setIncBid(v => Math.max(Math.max(50, (highestBid || 0) + 10), v - 10))} className="bid-arrow down" aria-label="Decrease bid">▼</button>
-                            </div>
-                          </>
-                        )}
-                        {timedOutTurn && (
-                          <>
-                            <div className="bid-stepper">
-                              <button onClick={() => setIncBid(v => Math.min(v + 10, 200))} className="bid-arrow up" aria-label="Increase bid">▲</button>
-                              <button onClick={() => { setTimedOut(null); sendOnce('admin_play', { targetId: timedOutHand.playerId, card: incBid }); }} className="bid-inc">{incBid}</button>
-                              <button onClick={() => setIncBid(v => Math.max(Math.max(50, (highestBid || 0) + 10), v - 10))} className="bid-arrow down" aria-label="Decrease bid">▼</button>
-                            </div>
-                          </>
-                        )}
-                        <button onClick={() => {
-                          const payload = vacatedPlayer
-                            ? { position: vacatedPlayer.position, card: 'pass' }
-                            : { targetId: timedOutHand.playerId, card: 'pass' };
-                          setTimedOut(null);
-                          sendOnce('admin_play', payload);
-                        }} className="bid-pass">Pass</button>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="bid-buttons compact">
-                    <button className="bid-pass" disabled>Pass</button>
-                    <div className="bid-stepper">
-                      <button className="bid-arrow up" disabled aria-label="Increase bid">▲</button>
-                      <button className="bid-inc" disabled>{incBid}</button>
-                      <button className="bid-arrow down" disabled aria-label="Decrease bid">▼</button>
-                    </div>
-                  </div>
-                )}
-                <div className="bid-summary compact">{players.map(p => <span key={p.id || p.position} className="bid-summary-item">{p.position}:{p.bid || '—'}</span>)}</div>
-              </div>
-            )}
-            {['n','e','s','w'].map(side => {
-              const pos = side === 'n' ? posOrder[0] : side === 'e' ? posOrder[1] : side === 's' ? posOrder[2] : posOrder[3];
-              const p = playerAtPos(pos);
-              const cutEntry = (gameState.cutCards || []).find(c => c.position === pos);
-              const myCut = me?.position === pos && me.cutCard ? { card: me.cutCard, name: me.name } : null;
-              const cutCard = cutEntry?.card || myCut?.card || null;
-              const trickEntry = (shownTrick || []).find(t => t.position === pos);
-              const trickCard = trickEntry?.card || null;
-              const card = cutCard || trickCard;
-              const assigned = !!(gameState.positions?.[pos] || p || cutEntry || myCut);
-              const name = p?.name || cutEntry?.name || myCut?.name || (assigned ? POSITION_NAMES[pos] : '');
-              const bidVal = isBidding && p ? (p.bid === 'pass' ? 'Pass' : (p.bid != null ? p.bid : '—')) : null;
-              return (
-                <div key={side} className={`t-slot t-slot-${side}`}>
-                  {name ? <div className="t-slot-name">{name}</div> : null}
-                  <div className="t-slot-card">
-                    {card ? renderCard(card, true) : bidVal !== null ? <div className="t-slot-bid">{bidVal}</div> : <div className="t-slot-outline" />}
-                  </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
+              </div>
+            </div>
           </div>
         </div>
+      </main>
 
-        {/* East */}
-        <div className="tc-east"></div>
-
-        {/* South — notification bar, action bar, my hand */}
-        <div className="tc-south">
-          {messageBar}
-          <div className="action-bar">
-            {(isPlaying || isBidding || isTrump) && !isSpectator && (
-              <>
-                {isPlaying && !isDeclarer && myPos && !gameState.trumpRevealed && canTrumpAction && (
-                  <button className="action-btn" onClick={() => sendOnce('ask_trump')}>Ask Trump</button>
+      <footer className={`action-dock${myTurnHighlight ? ' my-turn' + dockTeamClass : ''}`}>
+        <div className="dock-inner">
+          {mobileStatus}
+          {(showAskTrump || showPlayTrump) && (
+            <div className="dock-controls has-actions">
+              <div className="action-bar">
+                {showAskTrump && (
+                  <button className="action-btn" onClick={() => sendOnce('ask_trump')}>
+                    <span className="material-symbols-outlined">visibility</span>
+                    Ask Trump
+                  </button>
                 )}
-                {isPlaying && isDeclarer && myPos && !gameState.trumpRevealed && gameState.trumpCard && isMyTurn &&
-                  (isLastTrick || canTrumpAction || (me?.hand || []).length === 0) && (
+                {showPlayTrump && (
                   <button className="action-btn" onClick={() => sendOnce('play_trump')}>Play Trump</button>
                 )}
-              </>
-            )}
-          </div>
+              </div>
+            </div>
+          )}
           <div className="my-area">
             {timedOutHand ? renderTimedOut() : (
               vacatedAt(posOrder[2]) ? renderVacated(posOrder[2]) : (
@@ -953,18 +1493,22 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                 ) : isSpectator ? (
                   <div className="spectator-label">Observing</div>
                 ) : (
-              <div className="my-hand hand-row">
-                {sortHand(me?.hand).map((c, i) => {
-                  const canPlay = isMyTurn && isPlaying && !isBidding && !isTrump;
-                  return (
-                    <button key={i} className="hand-card"
-                      disabled={!canPlay}
-                      onClick={() => canPlay && sendOnce('play', { card: { suit: c.suit, rank: c.rank } })}>
-                      {renderCard(c)}
-                    </button>
-                  );
-                })}
-              </div>
+                  <div className="my-hand hand-row">
+                    {sortHand(me?.hand).map((c, i) => {
+                      const canChooseTrump = isTrump && isDeclarer;
+                      const canPlay = canChooseTrump || (isMyTurn && isPlaying && !isBidding && !isTrump);
+                      return (
+                        <button key={i} className={`hand-card${canPlay ? ' playable' : ''}`}
+                          disabled={!canPlay}
+                          onClick={() => {
+                            if (canChooseTrump) sendOnce('choose_trump', { card: { suit: c.suit, rank: c.rank } });
+                            else if (canPlay) sendOnce('play', { card: { suit: c.suit, rank: c.rank } });
+                          }}>
+                          {renderCard(c)}
+                        </button>
+                      );
+                    })}
+                  </div>
                 )
               )
             )}
@@ -975,46 +1519,28 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
               </div>
             )}
           </div>
-          <div className="south-stats">
-            <table className="south-stats-table">
-              <tbody>
-                <tr>
-                  <td>Hand {gameState.handNumber} · Trick {gameState.trickNumber + 1}/6</td>
-                  <td>{gameState.dealer ? `Dealer: ${players.find(p => p.id === gameState.dealer.id)?.name || gameState.dealer.position}` : ''}</td>
-                  <td>{gameState.declarer && gameState.highestBid ? `Declarer: ${(players.find(p => p.id === gameState.declarer.id)?.name || gameState.declarer.position)} - Bid: ${gameState.highestBid}` : ''}</td>
-                </tr>
-                <tr>
-                  <td>
-                    {(gameState.trumpRevealed || (me?.position && gameState.declarer?.position === me.position)) && gameState.trumpSuit ? (
-                      <>Trump: <span className={`trump-suit ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : ''}`}>{gameState.trumpSuit}</span></>
-                    ) : ''}
-                  </td>
-                  <td>{contractNeed ? `Need: ${contractNeed}` : ''}</td>
-                  <td>{contractNeed ? `Made: ${gameState.teamPoints?.[declarerTeamPos] || 0}` : ''}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          {isAdmin && !isSpectator && (
+            <button
+              type="button"
+              className="mobile-admin-toggle"
+              aria-expanded={mobileAdminOpen}
+              onClick={() => setMobileAdminOpen(true)}
+            >
+              <span className="material-symbols-outlined">tune</span>
+              <span>Host controls</span>
+            </button>
+          )}
         </div>
+      </footer>
 
-      </div>
-
-      {/* Center stage for overlays (trump) */}
+      {/* Center stage overlays: only when the admin is choosing trump for a vacated/timed-out declarer */}
       <div className="center-stage">
-        {isTrump && (
+        {isTrump && isAdmin && (declarerVacated || timedOutDeclarer) && (
           <div className="overlay active">
             <h3>Select Trump</h3>
-            {isDeclarer ? (
-              <div className="trump-cards">
-                {(me?.hand || []).map((c, i) => (
-                  <button key={i} className="card-btn" onClick={() => sendOnce('choose_trump', { card: { suit: c.suit, rank: c.rank } })}>
-                    {renderCard(c)}
-                  </button>
-                ))}
-              </div>
-            ) : isAdmin && declarerVacated ? (
+            {declarerVacated ? (
               <div>
-                <p style={{ marginBottom: 8, color: '#a0d0a0' }}>Choose trump for {declarerVacated.playerName}</p>
+                <p className="overlay-sub">Choose trump for {declarerVacated.playerName}</p>
                 <div className="trump-cards">
                   {(declarerVacated.hand || []).map((c, i) => (
                     <button key={i} className="card-btn" onClick={() => sendOnce('admin_play', { position: declarerVacated.position, card: { suit: c.suit, rank: c.rank } })}>
@@ -1023,9 +1549,9 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                   ))}
                 </div>
               </div>
-            ) : isAdmin && timedOutDeclarer ? (
+            ) : (
               <div>
-                <p style={{ marginBottom: 8, color: '#a0d0a0' }}>Choose trump for {timedOutHand.playerName}</p>
+                <p className="overlay-sub">Choose trump for {timedOutHand.playerName}</p>
                 <div className="trump-cards">
                   {(timedOutHand.hand || []).map((c, i) => (
                     <button key={i} className="card-btn" onClick={() => { setTimedOut(null); sendOnce('admin_play', { targetId: timedOutHand.playerId, card: { suit: c.suit, rank: c.rank } }); }}>
@@ -1034,16 +1560,14 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                   ))}
                 </div>
               </div>
-            ) : (
-              <p>Waiting for {players.find(p => p.position === gameState.declarer?.position)?.name || 'declarer'} to choose trump...</p>
             )}
           </div>
         )}
       </div>
 
-      {/* Admin Panel (collapsible) */}
-      {adminPanel}
-      {version && <div className="version">Version {version}</div>}
+      {/* Host controls popup */}
+      {renderAdminSheet()}
+      {renderSiteFooter(true)}
     </div>
   );
 }

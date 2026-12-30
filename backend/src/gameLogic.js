@@ -36,6 +36,8 @@ class Player {
     this.isAdmin = false;
     this.playedCard = null;
     this.score = 0;
+    this.wonPoints = 0;
+    this.gamesPlayed = 0;
     this.cutCard = null;
     this.team = null;
     this.online = true;
@@ -304,6 +306,8 @@ class Game {
     for (const [p, id] of Object.entries(this.positions)) if (id === bot.id) delete this.positions[p];
     bot.position = null; bot.team = null; bot.hand = []; bot.bid = null;
     bot.playedCard = null; bot.cutCard = null;
+    const idx = this.players.indexOf(bot);
+    if (idx !== -1) this.players.splice(idx, 1);
     if (!this.spectators.includes(bot)) this.spectators.push(bot);
     this.lastActivity = Date.now();
   }
@@ -1194,11 +1198,19 @@ class Game {
       winnerTeam = defendingTeam;
       pts = basePts * 2;
     }
+    let awardedPts = pts;
     this.scores[winnerTeam] += pts;
     if (this.teamPoints[winnerTeam] >= 300) {
       this.scores[winnerTeam] += 2;
+      awardedPts += 2;
     }
-    for (const p of this.players) p.score = this.scores[p.team] || 0;
+    for (const p of this.players) {
+      p.score = this.scores[p.team] || 0;
+      if (p.position) {
+        p.gamesPlayed = (p.gamesPlayed || 0) + 1;
+        if (p.team === winnerTeam) p.wonPoints = (p.wonPoints || 0) + awardedPts;
+      }
+    }
     // Seal the hand log before the next hand overwrites it, so the finished hand's full
     // 6-trick trace stays available for debugging until the next hand starts.
     if (this.lastHandLog) {
@@ -1363,7 +1375,7 @@ class Game {
         card: { suit: e.card.suit, rank: e.card.rank }
       })),
       trickHistory: this.trickHistory,
-      spectators: this.spectators.map(s => ({ id: s.id, name: s.name, isBot: s.isBot })),
+      spectators: this.spectators.map(s => ({ id: s.id, name: s.name, isBot: s.isBot, wonPoints: s.wonPoints || 0, gamesPlayed: s.gamesPlayed || 0 })),
       redealCount: this.redealCount,
       redealPending: this.redealPending ? { ...this.redealPending } : null,
       // A seat on turn with nothing to play would otherwise hang the table silently.
@@ -1385,6 +1397,7 @@ if (viewer) {
           hand: isSpectator ? [] : this.checkMemo('me:' + viewer.id, viewer.hand).map(c => ({ suit: c.suit, rank: c.rank })),
           isAdmin: viewer.isAdmin, isSpectator: !!isSpectator, isBot: viewer.isBot, team: viewer.team,
           bid: viewer.bid, score: viewer.score,
+          wonPoints: viewer.wonPoints || 0, gamesPlayed: viewer.gamesPlayed || 0,
           cutCard: viewer.cutCard ? { suit: viewer.cutCard.suit, rank: viewer.cutCard.rank } : null
         };
         const showHand = (p) => p.id === viewer.id;
@@ -1393,6 +1406,7 @@ if (viewer) {
           const hand = showHand(p) ? this.checkMemo('p:' + p.id, p.hand).map(c => ({ suit: c.suit, rank: c.rank })) : undefined;
           return { id: p.id, name: p.name, position: p.position, team: p.team,
             isAdmin: p.isAdmin, isBot: p.isBot, bid: p.bid, score: p.score,
+            wonPoints: p.wonPoints || 0, gamesPlayed: p.gamesPlayed || 0,
             online: p.online !== false,
             hand, cardCount: hand ? undefined : p.hand.length + reservedTrumpCount(p) };
         });
@@ -1434,10 +1448,11 @@ if (viewer) {
       id: this.id, roomId: this.roomId, state: this.state,
       players: this.players.map(p => ({
         id: p.id, name: p.name, position: p.position, team: p.team,
-        isAdmin: false, isBot: p.isBot, bid: p.bid, score: p.score, online: p.online
+        isAdmin: false, isBot: p.isBot, bid: p.bid, score: p.score, online: p.online,
+        wonPoints: p.wonPoints || 0, gamesPlayed: p.gamesPlayed || 0
       })),
-      spectators: this.spectators.map(s => ({ id: s.id, name: s.name, isBot: s.isBot, online: s.online })),
-      admin: this.admin ? { id: this.admin.id, name: this.admin.name, position: this.admin.position, team: this.admin.team, isBot: this.admin.isBot, online: this.admin.online } : null,
+      spectators: this.spectators.map(s => ({ id: s.id, name: s.name, isBot: s.isBot, online: s.online, wonPoints: s.wonPoints || 0, gamesPlayed: s.gamesPlayed || 0 })),
+      admin: this.admin ? { id: this.admin.id, name: this.admin.name, position: this.admin.position, team: this.admin.team, isBot: this.admin.isBot, online: this.admin.online, wonPoints: this.admin.wonPoints || 0, gamesPlayed: this.admin.gamesPlayed || 0 } : null,
       dealer: this.dealer ? this.dealer.id : null,
       scores: this.scores, winner: this.winner,
       teamTricks: this.teamTricks, teamPoints: this.teamPoints,
@@ -1468,6 +1483,8 @@ if (viewer) {
       p.position = pd.position; p.team = pd.team;
       p.isAdmin = false; p.isBot = !!pd.isBot; p.bid = pd.bid;
       p.score = pd.score || 0;
+      p.wonPoints = pd.wonPoints || 0;
+      p.gamesPlayed = pd.gamesPlayed || 0;
       p.online = pd.online !== false;
       g.players.push(p);
       pMap[pd.id] = p;
@@ -1477,6 +1494,8 @@ if (viewer) {
         const s = new Player(sd.id, sd.name);
         s.isBot = !!sd.isBot;
         s.online = sd.online !== false;
+        s.wonPoints = sd.wonPoints || 0;
+        s.gamesPlayed = sd.gamesPlayed || 0;
         g.spectators.push(s);
       }
     }
@@ -1487,6 +1506,8 @@ if (viewer) {
       a.isBot = !!data.admin.isBot;
       a.position = data.admin.position || null;
       a.team = data.admin.team || null;
+      a.wonPoints = data.admin.wonPoints || 0;
+      a.gamesPlayed = data.admin.gamesPlayed || 0;
       g.admin = a;
       // A seated host is part of the player pool at runtime — mirror that on restore.
       if (a.position) g.players.push(a);
