@@ -353,8 +353,26 @@ function App() {
   if (gameState.state === 'hand_review' && screen === 'review') {
     const posOrder = ['N', 'S', 'E', 'W'];
     const rows = buildTrickRows(gameState.trickHistory || []);
-    const nsReviewScore = gameState.scores?.['N-S'] || 0;
-    const ewReviewScore = gameState.scores?.['E-W'] || 0;
+    // Show the match score including the points this hand is about to award.
+    // Mirrors confirmHand() scoring so the review totals match once confirmed.
+    const previewScores = {
+      'N-S': gameState.scores?.['N-S'] || 0,
+      'E-W': gameState.scores?.['E-W'] || 0,
+    };
+    if (gameState.declarer && gameState.highestBid) {
+      const dTeam = ['N', 'S'].includes(gameState.declarer.position) ? 'N-S' : 'E-W';
+      const defTeam = dTeam === 'N-S' ? 'E-W' : 'N-S';
+      const declarerHcp = gameState.teamPoints?.[dTeam] || 0;
+      const required = handHCPRequirement(gameState.highestBid);
+      const basePts = gameState.highestBid >= 100 ? 2 : 1;
+      const made = declarerHcp >= required;
+      const winnerTeam = made ? dTeam : defTeam;
+      let pts = made ? basePts : basePts * 2;
+      if ((gameState.teamPoints?.[winnerTeam] || 0) >= 300) pts += 2;
+      previewScores[winnerTeam] += pts;
+    }
+    const nsReviewScore = previewScores['N-S'];
+    const ewReviewScore = previewScores['E-W'];
     return (
       <div className="design-shell review-screen">
         {renderTopBar('game')}
