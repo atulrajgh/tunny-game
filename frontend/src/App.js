@@ -840,7 +840,7 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
       return { pos, teamCls, teamLabel, count, won, games };
     };
     const renderAdminHand = (count, teamCls) => {
-      if (!count) return null;
+      if (!count) return <span className="ac-hand-empty" aria-hidden="true" />;
       return (
         <span className={`ac-hand-count${teamCls ? ' ' + teamCls : ''}`} title={`${count} ${count === 1 ? 'card' : 'cards'}`}>
           <span className="ac-hand-pips">
