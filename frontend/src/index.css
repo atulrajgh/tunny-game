@@ -1386,7 +1386,7 @@ button { cursor: pointer; }
   display: grid;
   grid-template-columns: 26px minmax(70px, 1fr) 62px 42px 52px 52px minmax(44px, auto);
   align-items: center;
-  gap: 6px 8px;
+  gap: 6px 12px;
 }
 .ac-people-cols {
   padding: 0 12px 6px;
@@ -1476,7 +1476,7 @@ button { cursor: pointer; }
   flex-shrink: 0;
   white-space: nowrap;
 }
-.ac-player-row .ac-actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-shrink: 0; flex-wrap: wrap; margin-left: 0; justify-self: end; }
+.ac-player-row .ac-actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-shrink: 0; flex-wrap: wrap; margin-left: 0; justify-self: end; padding-left: 4px; }
 
 .ac-btn {
   min-width: 44px;
@@ -1840,7 +1840,7 @@ button { cursor: pointer; }
     flex-wrap: wrap;
     align-items: center;
     padding: 4px 8px;
-    gap: 4px 6px;
+    gap: 4px 8px;
     margin-bottom: 4px;
     font-size: 12px;
     border-radius: 6px;
