@@ -493,7 +493,7 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
       ? (isAdmin ? 'Waiting — the table is full; cut for the dealer' : `${seatedCount}/4 seated — any seated player can cut for the dealer`)
       : `Only ${seatedCount}/4 seated — assign seats to fill the table`),
     gameState.state === 'cut' && (isAdmin ? 'Cut complete — start the game to set the dealer' : 'Cut complete — any seated player can start the game'),
-    isBidding && `${curPlayer?.name || 'Someone'} is bidding${isAdmin && vacatedTurnPos ? ' — you bid this seat' : ''}`,
+    isBidding && `${curPlayer?.name || 'Someone'} is bidding${isAdmin && vacatedTurnPos ? ' — you bid this seat' : ''}${highestBid ? ` · High bid ${highestBid}` : ''}`,
     isTrump && (isDeclarer
       ? 'Select trump — tap a card from your hand'
       : `${players.find(p => p.position === gameState.declarer?.position)?.name || 'Declarer'} is selecting trump${isAdmin && declarerVacated ? ' — you choose for this seat' : ''}`),
@@ -1160,25 +1160,27 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
             </div>
             <div className="felt-middle">
               <div className="trick-well">
-                <div className="trick-well-info">
-                  <span>{isPlaying && gameState.handNumber > 0 ? `Hand ${gameState.handNumber} · ` : ''}{tableStatusLabel}</span>
-                  {isPlaying && (
-                    <>
-                      <span>· HCP in pot:</span>
-                      <span className="primary">{potHcp}</span>
-                    </>
-                  )}
-                  {isPlaying && gameState.declarer && (
-                    <span className="contract-progress">
-                      {gameState.trumpSuit ? (
-                        <>Trump <span className={`trump-suit ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : ''}`}>{gameState.trumpSuit}</span> set by {declarerName}</>
-                      ) : (
-                        <>Trump set by {declarerName}</>
-                      )}
-                      {contractNeed ? ` · Need ${contractNeed} HCP · made ${gameState.teamPoints?.[declarerTeamPos] || 0}` : ''}
-                    </span>
-                  )}
-                </div>
+                {!isBidding && (
+                  <div className="trick-well-info">
+                    <span>{isPlaying && gameState.handNumber > 0 ? `Hand ${gameState.handNumber} · ` : ''}{tableStatusLabel}</span>
+                    {isPlaying && (
+                      <>
+                        <span>· HCP in pot:</span>
+                        <span className="primary">{potHcp}</span>
+                      </>
+                    )}
+                    {isPlaying && gameState.declarer && (
+                      <span className="contract-progress">
+                        {gameState.trumpSuit ? (
+                          <>Trump <span className={`trump-suit ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : ''}`}>{gameState.trumpSuit}</span> set by {declarerName}</>
+                        ) : (
+                          <>Trump set by {declarerName}</>
+                        )}
+                        {contractNeed ? ` · Need ${contractNeed} HCP · made ${gameState.teamPoints?.[declarerTeamPos] || 0}` : ''}
+                      </span>
+                    )}
+                  </div>
+                )}
                 <div className="table-slots">
                   {gameState.trumpRevealed && gameState.trumpSuit ? (
                     <div className={`center-marker trump-center ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : 'black'}`}>
