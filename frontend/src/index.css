@@ -2139,6 +2139,25 @@ button { cursor: pointer; }
 :root[data-theme="classic"] .mobile-admin-toggle:hover { background: var(--tertiary); }
 :root[data-theme="classic"] .theme-option.selected { box-shadow: 0 0 0 2px rgba(240, 192, 64, 0.28); }
 :root[data-theme="classic"] .theme-pill.selected { box-shadow: 0 0 0 2px rgba(240, 192, 64, 0.28); }
+/* Leading score chips keep their bright fill in Classic instead of the dark panel tint. */
+:root[data-theme="classic"] .table-score.leading {
+  background: var(--primary);
+  border-color: transparent;
+  color: var(--on-primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+:root[data-theme="classic"] .table-score.leading .score-val { color: var(--on-primary); }
+:root[data-theme="classic"] .review-score-card.team-ns.leading {
+  background: var(--primary);
+  border-color: transparent;
+  color: var(--on-primary);
+}
+:root[data-theme="classic"] .review-score-card.team-ew.leading {
+  background: var(--secondary);
+  border-color: transparent;
+  color: var(--on-secondary);
+}
+:root[data-theme="classic"] .review-score-card.leading .score-val { color: inherit; }
 :root[data-theme="classic"] .hand-row .hand-card.playable .pc {
   box-shadow: 0 0 0 2px rgba(240, 192, 64, 0.22), 0 3px 8px rgba(0, 0, 0, 0.35);
 }
