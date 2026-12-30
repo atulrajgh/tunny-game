@@ -304,6 +304,8 @@ class Game {
     for (const [p, id] of Object.entries(this.positions)) if (id === bot.id) delete this.positions[p];
     bot.position = null; bot.team = null; bot.hand = []; bot.bid = null;
     bot.playedCard = null; bot.cutCard = null;
+    const idx = this.players.indexOf(bot);
+    if (idx !== -1) this.players.splice(idx, 1);
     if (!this.spectators.includes(bot)) this.spectators.push(bot);
     this.lastActivity = Date.now();
   }

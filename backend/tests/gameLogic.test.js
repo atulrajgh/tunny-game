@@ -1343,6 +1343,8 @@ describe('bots & host (computer players)', () => {
     assert.equal(g.positions.W, mover.id);
     const displaced = g.spectators.find(s => s.isBot);
     assert.ok(displaced && displaced.position === null);
+    assert.equal(g.players.includes(displaced), false,
+      'displaced bot leaves the players list so it cannot appear twice');
     assert.equal(g.vacatedHands.W, undefined,
       'the saved seat state is transferred to the incoming human, not left vacant');
   });
