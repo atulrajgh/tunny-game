@@ -1384,12 +1384,14 @@ button { cursor: pointer; }
 .ac-people-cols,
 .ac-player-row {
   display: grid;
-  grid-template-columns: 26px minmax(70px, 1fr) 62px 42px 52px 52px minmax(44px, auto);
+  grid-template-columns: 26px minmax(60px, 1fr) 62px 42px 52px 52px 112px;
   align-items: center;
   gap: 6px 12px;
 }
 .ac-people-cols {
   padding: 0 12px 6px;
+  border: 1px solid transparent;
+  border-left: 3px solid transparent;
   font-size: 10px;
   line-height: 14px;
   letter-spacing: 0.5px;
