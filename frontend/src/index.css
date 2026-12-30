@@ -1425,7 +1425,7 @@ button { cursor: pointer; }
 .ac-people-cols,
 .ac-player-row {
   display: grid;
-  grid-template-columns: 26px minmax(60px, 1fr) 62px 42px 52px 52px 112px;
+  grid-template-columns: 26px minmax(80px, 1fr) 62px 42px 52px 52px 156px;
   align-items: center;
   gap: 6px 12px;
 }
@@ -1519,7 +1519,7 @@ button { cursor: pointer; }
   flex-shrink: 0;
   white-space: nowrap;
 }
-.ac-player-row .ac-actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-shrink: 0; flex-wrap: wrap; margin-left: 0; justify-self: end; padding-left: 4px; }
+.ac-player-row .ac-actions { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-shrink: 0; flex-wrap: nowrap; margin-left: 0; justify-self: end; padding-left: 4px; }
 
 .ac-btn {
   min-width: 44px;
@@ -1901,7 +1901,7 @@ button { cursor: pointer; }
   }
   .admin-sheet .ac-stat-label { display: inline; }
   .admin-sheet .ac-team { font-size: 10px; padding: 1px 5px; margin-left: 0; }
-  .admin-sheet .ac-player-row .ac-actions { gap: 4px; margin-left: auto; }
+  .admin-sheet .ac-player-row .ac-actions { gap: 4px; margin-left: auto; flex-wrap: nowrap; }
 }
 @media (max-width: 640px) {
   .review-table .ac-trick-table-header, .review-table .ac-trick-table-row,
