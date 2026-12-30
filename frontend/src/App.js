@@ -358,6 +358,35 @@ function App() {
                     </a>
                   </div>
                 </form>
+                <div className="join-theme-row">
+                  <span className="join-theme-label">Theme</span>
+                  <div className="join-theme-options" role="group" aria-label="Theme">
+                    <button
+                      type="button"
+                      className={`theme-pill${theme === 'classic' ? ' selected' : ''}`}
+                      aria-pressed={theme === 'classic'}
+                      onClick={() => setTheme('classic')}
+                    >
+                      <span className="theme-swatches">
+                        <span className="theme-swatch" style={{ background: '#1a5c1a' }} />
+                        <span className="theme-swatch" style={{ background: '#f0c040' }} />
+                      </span>
+                      <span>Classic</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`theme-pill${theme === 'club' ? ' selected' : ''}`}
+                      aria-pressed={theme === 'club'}
+                      onClick={() => setTheme('club')}
+                    >
+                      <span className="theme-swatches">
+                        <span className="theme-swatch" style={{ background: '#202020' }} />
+                        <span className="theme-swatch" style={{ background: '#60CDFF' }} />
+                      </span>
+                      <span>Tunny Club</span>
+                    </button>
+                  </div>
+                </div>
               </div>
               <div className="rules-strip">
                 <div className="rule-tile">
