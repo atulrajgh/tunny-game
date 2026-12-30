@@ -469,6 +469,19 @@ io.on('connection', (socket) => {
     updateAll();
   });
 
+  socket.on('seat_bot', ({ position }) => {
+    const g = game(); if (!g) return;
+    const admin = me(); if (!admin || !admin.isAdmin) return error('Admin only');
+    const bot = g.seatBotAt(playerId, position);
+    if (!bot) return error('Cannot seat bot');
+    io.to(g.id).emit('spectator_promoted', { playerId: bot.id, playerName: bot.name });
+    io.emit('room_list', getPublicList());
+    updateAll();
+    clearTimeout(g._timeout);
+    timeoutStart();
+    scheduleBots(game());
+  });
+
   socket.on('remove_bot', ({ botId }) => {
     const g = game(); if (!g) return;
     const admin = me(); if (!admin || !admin.isAdmin) return error('Admin only');

@@ -1335,6 +1335,43 @@ describe('bots & host (computer players)', () => {
     assert.equal(botAt(g, 'E').isBot, true);
   });
 
+  it('seatBotAt refills a vacated seat with an unseated bot and restores the saved hand', () => {
+    const { g, humans } = makeBotGame({ humanSeats: ['N', 'S', 'E'], botSeats: ['W'] });
+    g.state = 'playing';
+    humans.E.hand = [C('♠', 'A'), C('♥', '10')];
+    g.currentPlayer = humans.E;
+    g.removePlayer(humans.E.id);
+    assert.ok(g.vacatedHands.E, 'seat saved');
+    const bot = g.seatBotAt(g.admin.id, 'E');
+    assert.ok(bot && bot.isBot, 'a bot filled the seat');
+    assert.equal(bot.position, 'E');
+    assert.equal(bot.hand.length, 2, 'saved hand restored');
+    assert.equal(g.currentPlayer, bot, 'turn restored to the bot');
+    assert.ok(!g.vacatedHands.E, 'vacated entry consumed');
+    assert.equal(Object.keys(g.positions).length, 4);
+  });
+
+  it('seatBotAt provisions a replacement bot when every existing bot is seated', () => {
+    const { g, humans } = makeBotGame({ humanSeats: ['S'], botSeats: ['N', 'E', 'W'] });
+    g.state = 'playing';
+    assert.equal(g.countBots(), 3);
+    humans.S.hand = [C('♥', '9')];
+    g.removePlayer(humans.S.id);
+    assert.equal(Object.keys(g.positions).length, 3);
+    const bot = g.seatBotAt(g.admin.id, 'S');
+    assert.ok(bot && bot.isBot, 'a fresh bot is available for the empty seat');
+    assert.equal(bot.position, 'S');
+    assert.equal(bot.hand.length, 1, 'vacated hand restored');
+    assert.equal(g.countBots(), 4, 'original three bots stay seated plus the replacement');
+    assert.ok(!g.vacatedHands.S);
+  });
+
+  it('seatBotAt is admin-only and refuses an occupied seat', () => {
+    const { g, humans } = makeBotGame({ humanSeats: ['S'], botSeats: [] });
+    assert.equal(g.seatBotAt(humans.S.id, 'N'), null, 'non-admin refused');
+    assert.equal(g.seatBotAt(g.admin.id, 'S'), null, 'occupied seat refused');
+  });
+
   it('setPosition displaces a seated bot (the incoming human inherits the seat)', () => {
     const { g } = makeBotGame({ humanSeats: ['N', 'S', 'E'], botSeats: ['W'] });
     g.state = 'playing';

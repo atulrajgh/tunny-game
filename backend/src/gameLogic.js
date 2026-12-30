@@ -287,6 +287,33 @@ class Game {
     return null;
   }
 
+  // Seat a bot into an open position, preferring an existing unseated bot. When every
+  // existing bot is already seated (e.g. a human seat emptied mid-game), provision a
+  // fresh bot from the unused name pool so a vacated seat can always be taken over.
+  seatBotAt(adminId, position) {
+    const admin = this.getPlayer(adminId);
+    if (!admin || !admin.isAdmin) return null;
+    if (!['N', 'S', 'E', 'W'].includes(position)) return null;
+    if (this.positions[position]) return null;
+    let bot = this.spectators.find(s => s.isBot && !s.position);
+    let created = null;
+    if (!bot) {
+      const used = new Set([...this.players, ...this.spectators].filter(x => x.isBot).map(x => x.name));
+      const name = BOT_NAMES.find(n => !used.has(n) && !this.getViewerName(n));
+      if (!name) return null;
+      bot = new Player(uuidv4(), name);
+      bot.isBot = true;
+      this.spectators.push(bot);
+      created = bot;
+    }
+    const promoted = this.promoteSpectator(adminId, bot.id, position);
+    if (!promoted && created) {
+      const idx = this.spectators.indexOf(created);
+      if (idx !== -1) this.spectators.splice(idx, 1);
+    }
+    return promoted;
+  }
+
   // Bots are always available. Unseat a seated bot back to the pool; if unseated, do nothing destructive.
   removeBot(botId) {
     const target = this.getPlayer(botId) || this.spectators.find(s => s.id === botId);

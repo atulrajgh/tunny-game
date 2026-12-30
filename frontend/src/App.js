@@ -684,6 +684,15 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
     posOrder = [opp, ORDER[(myIdx + 3) % 4], myPos, ORDER[(myIdx + 1) % 4]];
   }
 
+  // Which vacated seat (if any) the dock shows to the admin for manual play:
+  // the seat on turn takes priority so a vacated seat anywhere can be played,
+  // otherwise keep showing a vacated South seat as before.
+  const vacatedDockPos = isAdmin
+    ? ((isPlaying && vacatedTurnPos && vacatedAt(vacatedTurnPos))
+        ? vacatedTurnPos
+        : (vacatedAt(posOrder[2]) ? posOrder[2] : null))
+    : null;
+
   function playerAtPos(pos) { return players.find(p => p.position === pos); }
 
   function seatRole(pos) {
@@ -816,7 +825,15 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
     const vacatedTrumpAllowed = isAdmin && isPlaying && isTurn && isVacatedDeclarer && gameState.trumpCard && !gameState.trumpRevealed && (isLastTrick || vacatedOnlyCardLeft || (!!ledSuit && !vacatedHoldsLead));
     return (
       <div className={`vacated-hand${vertical ? ' vert' : ''}`}>
-        {isAdmin && isTurn && <div className="vacated-tag">Play for {v.playerName}</div>}
+        {isAdmin && (
+          <div className="vacated-tag">
+            <span>{isTurn ? `Play for ${v.playerName}` : `Vacant seat · ${v.playerName}`}</span>
+            <button type="button" className="vacated-seat-bot"
+              onClick={() => sendOnce('seat_bot', { position: pos })}>
+              Seat bot
+            </button>
+          </div>
+        )}
         {v.hand.map((c, i) => (
           <button key={i} className="vacated-card-btn" disabled={!clickable}
             onClick={() => clickable && (setTimedOut(null), sendOnce('admin_play', { position: pos, card: { suit: c.suit, rank: c.rank } }))}>
@@ -886,6 +903,8 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
       if (!prev || (!prev.position && candidate.position)) botMap.set(b.id, candidate);
     }
     const allBots = [...botMap.values()];
+    const openSeats = ['N', 'S', 'E', 'W'].filter(seatOpenFor);
+    const hasBenchBot = allBots.some(b => !b.position);
     // Humans (other than the host) stay listed under Observers whether they hold a seat
     // or not — seating an observer must not make them vanish from the People list.
     // Vacated seat placeholders are not people and are excluded.
@@ -1034,6 +1053,24 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                   </div>
                 );
               })
+            )}
+            {openSeats.length > 0 && !hasBenchBot && (
+              <div className="ac-player-row">
+                <span className="ac-pos-badge empty" title="Seat">–</span>
+                <span className="ac-name">New bot <span className="bot-tag">BOT</span></span>
+                {renderAdminHand(0, '')}
+                <span className="ac-stat" title="Points won"><span className="ac-stat-label">Won </span><span className="ac-stat-val">0</span></span>
+                <span className="ac-stat" title="Games played"><span className="ac-stat-label">Games </span><span className="ac-stat-val">0</span></span>
+                <span className="ac-team">Unseated</span>
+                <div className="ac-actions">
+                  {openSeats.map(pos => (
+                    <button key={pos} className="ac-btn green pos"
+                      onClick={() => sendOnce('seat_bot', { position: pos })}>
+                      {pos}
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
             <div className="ac-group-label">Observers</div>
             {observers.length === 0 ? (
@@ -1487,7 +1524,7 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
           )}
           <div className="my-area">
             {timedOutHand ? renderTimedOut() : (
-              vacatedAt(posOrder[2]) ? renderVacated(posOrder[2]) : (
+              vacatedDockPos ? renderVacated(vacatedDockPos) : (
                 (isAdmin && !isSpectator && !myPos) ? (
                   <div style={{ minHeight: 30 }} />
                 ) : isSpectator ? (
