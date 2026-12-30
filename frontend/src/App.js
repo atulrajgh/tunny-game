@@ -640,6 +640,9 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
   const showAskTrump = isPlaying && !isDeclarer && myPos && !gameState.trumpRevealed && canTrumpAction;
   const showPlayTrump = isPlaying && isDeclarer && myPos && !gameState.trumpRevealed && gameState.trumpCard && isMyTurn &&
     (isLastTrick || canTrumpAction || (me?.hand || []).length === 0);
+  const showTakeOver = !!(timedOut && isAdmin && timedOut.playerId);
+  const showFlowAction = gameState.state === 'waiting' || gameState.state === 'cut' || !!gameState.redealPending;
+  const hasSlotActions = showAskTrump || showPlayTrump || showTakeOver;
 
   // Who set the trump + contract progress ("Need X · made Y" HCP)
   const declarerName = gameState.declarer
@@ -650,7 +653,7 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
 
   // A completed trick stays on display until the first card of the next trick is played:
   // while currentTrick is empty during play, fall back to the last trickHistory entry.
-  const lastTrickEntry = (!gameState.currentTrick?.length && gameState.trickHistory?.length)
+  const lastTrickEntry = (!gameState.currentTrick?.length && gameState.trickHistory?.length && !showAskTrump && !showPlayTrump)
     ? gameState.trickHistory[gameState.trickHistory.length - 1] : null;
   const shownTrick = gameState.currentTrick?.length > 0
     ? gameState.currentTrick
@@ -926,11 +929,6 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
             <button className="ac-btn blue" onClick={() => { setCtrlMenuOpen(false); sendOnce('rotate_dealer'); }}>Move Dealer</button>
             <button className="ac-btn orange" onClick={() => { setCtrlMenuOpen(false); sendOnce('reset_scores'); }}>Reset Scores</button>
             <button className="ac-btn orange" onClick={() => { setCtrlMenuOpen(false); sendOnce('reset_game'); }}>Reset Game</button>
-            {timedOut && timedOut.playerId && (
-              <button className="ac-btn blue" onClick={() => { setCtrlMenuOpen(false); setTimedOut(null); sendOnce('admin_play', { targetId: timedOut.playerId }); }}>
-                Take Over ({timedOut.playerName})
-              </button>
-            )}
             {!timedOut && (
               <button className="ac-btn green" onClick={() => { setCtrlMenuOpen(false); sendOnce('confirm_hand'); }}>Confirm &amp; Next Hand</button>
             )}
@@ -1280,15 +1278,11 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
         <span className="redeal-msg">
           {gameState.redealPending.reason}
           {gameState.redealCount > 0 && <span className="redeal-count"> ({gameState.redealCount} redeal{gameState.redealCount > 1 ? 's' : ''} so far)</span>}
-          <button className="action-btn" disabled={!canStartFlow} onClick={() => sendOnce('redeal')}>Redeal</button>
         </span>
       )}
       {timedOut && (
         <span className="timeout-msg">
           {timedOut.playerId ? `${timedOut.playerName} timed out!` : `${timedOut.playerName}'s seat needs you!`}
-          {isAdmin && timedOut.playerId && (
-            <button onClick={() => { setTimedOut(null); sendOnce('admin_play', { targetId: timedOut.playerId }); }}>Take Over</button>
-          )}
           {isAdmin && !timedOut.playerId && <span> — play their seat below</span>}
         </span>
       )}
@@ -1303,27 +1297,12 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
   );
 
   const myTeam = me?.team || (myPos ? (['N', 'S'].includes(myPos) ? 'N-S' : 'E-W') : null);
-  const showMySeat = !!me && !!myPos && !isSpectator && !me.isBot;
-  const myCards = showMySeat ? seatCardCount(playerAtPos(myPos), myPos, vacatedAt(myPos)) : 0;
-  const myHcp = myTeam ? (gameState.teamPoints?.[myTeam] || 0) : 0;
   const hasAnyMessage = !!(currentActionText || !socketConnected || error || gameState.redealPending || timedOut || stuckSeat || (isMyTurn && isPlaying && !isSpectator));
   const myTurnHighlight = !!(!isSpectator && ((isTrump && isDeclarer) || (isMyTurn && (isPlaying || isBidding))));
   const dockTeamClass = myTeam === 'N-S' ? ' team-ns' : (myTeam === 'E-W' ? ' team-ew' : '');
-  const mobileStatus = (showMySeat || hasAnyMessage) ? (
+  const mobileStatus = hasAnyMessage ? (
     <div className={`status-bar${error ? ' error' : ''}`}>
-      {showMySeat && (
-        <div className={`status-seat team-${myTeam === 'N-S' ? 'ns' : 'ew'}`}>
-          <span className="status-dot" aria-hidden="true" />
-          <span className="status-name">{me.name}</span>
-          <span className="status-role">{POSITION_NAMES[myPos]} · {seatRole(myPos)}</span>
-          {myCards > 0 && <span className="status-chip">{myCards} cards</span>}
-          {(isPlaying || isBidding || isTrump) && <span className="status-chip">{myHcp} HCP</span>}
-          {((isMyTurn && isPlaying) || (isTrump && isDeclarer)) && (
-            <span className="badge-turn">{isTrump ? 'Choose trump' : 'Your turn'}</span>
-          )}
-        </div>
-      )}
-      {hasAnyMessage && <div className="status-messages">{renderStatusMessages(true)}</div>}
+      <div className="status-messages">{renderStatusMessages(true)}</div>
     </div>
   ) : null;
 
@@ -1349,26 +1328,6 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                 {!isBidding && (
                   <div className="trick-well-info">
                     <span>{isPlaying && gameState.handNumber > 0 ? `Hand ${gameState.handNumber} · ` : ''}{tableStatusLabel}</span>
-                    {gameState.state === 'waiting' && (!tableFull ? (
-                      <>
-                        <button className="table-flow-btn" disabled={!assignSeatsEnabled}
-                          onClick={() => sendOnce('assign_seats')}>Assign Seats</button>
-                        {!isAdmin && <span className="flow-hint">admin only</span>}
-                      </>
-                    ) : (
-                      <>
-                        <button className="table-flow-btn" disabled={!canStartFlow || humanSeated < 1}
-                          onClick={() => sendOnce('start_game')}>Determine Dealer</button>
-                        {(!canStartFlow || humanSeated < 1) && <span className="flow-hint">seated human required</span>}
-                      </>
-                    ))}
-                    {gameState.state === 'cut' && (
-                      <>
-                        <button className="table-flow-btn" disabled={!canStartFlow}
-                          onClick={() => sendOnce('cut_done')}>Start Game</button>
-                        {!canStartFlow && <span className="flow-hint">seated players only</span>}
-                      </>
-                    )}
                     {isPlaying && (
                       <>
                         <span>· HCP in pot:</span>
@@ -1399,6 +1358,36 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                       <span className="center-label">Lead</span>
                     </div>
                   ) : null}
+                  {showFlowAction && (
+                    <div className={`center-flow-action${gameState.state === 'waiting' && tableFull ? ' names' : ''}`}>
+                      {gameState.state === 'waiting' && (!tableFull ? (
+                        <span className="slot-action-item">
+                          <button className="table-flow-btn" disabled={!assignSeatsEnabled}
+                            onClick={() => sendOnce('assign_seats')}>Assign Seats</button>
+                          {!isAdmin && <span className="slot-flow-hint">admin only</span>}
+                        </span>
+                      ) : (
+                        <span className="slot-action-item">
+                          <button className="table-flow-btn" disabled={!canStartFlow || humanSeated < 1}
+                            onClick={() => sendOnce('start_game')}>Determine Dealer</button>
+                          {(!canStartFlow || humanSeated < 1) && <span className="slot-flow-hint">seated human required</span>}
+                        </span>
+                      ))}
+                      {gameState.state === 'cut' && (
+                        <span className="slot-action-item">
+                          <button className="table-flow-btn" disabled={!canStartFlow}
+                            onClick={() => sendOnce('cut_done')}>Start Game</button>
+                          {!canStartFlow && <span className="slot-flow-hint">seated players only</span>}
+                        </span>
+                      )}
+                      {gameState.redealPending && (
+                        <span className="slot-action-item">
+                          <button className="table-flow-btn" disabled={!canStartFlow}
+                            onClick={() => sendOnce('redeal')}>Redeal</button>
+                        </span>
+                      )}
+                    </div>
+                  )}
                   {isBidding && (
                     <div className="bidding-board">
                       <div className="bidding-board-title">Bidding{gameState.highestBid ? ` · ${gameState.highestBid}` : ''}</div>
@@ -1491,6 +1480,25 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                           </div>
                         )}
                         {name && (card || bidVal !== null) ? <div className="t-slot-name desktop-slot-name">{name}</div> : null}
+                        {side === 's' && hasSlotActions && (
+                          <div className="t-slot-action">
+                            {showTakeOver && (
+                              <span className="slot-action-item">
+                                <button className="table-flow-btn"
+                                  onClick={() => { setTimedOut(null); sendOnce('admin_play', { targetId: timedOut.playerId }); }}>Take Over</button>
+                              </span>
+                            )}
+                            {showAskTrump && (
+                              <button className="action-btn trump-slot-btn" onClick={() => sendOnce('ask_trump')}>
+                                <span className="material-symbols-outlined">visibility</span>
+                                Ask Trump
+                              </button>
+                            )}
+                            {showPlayTrump && (
+                              <button className="action-btn trump-slot-btn" onClick={() => sendOnce('play_trump')}>Play Trump</button>
+                            )}
+                          </div>
+                        )}
                         <div className="t-slot-card">
                           {card ? renderCard(card, true) : bidVal !== null ? <div className="t-slot-bid">{bidVal}</div> : <div className="t-slot-outline" />}
                         </div>
@@ -1507,21 +1515,6 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
       <footer className={`action-dock${myTurnHighlight ? ' my-turn' + dockTeamClass : ''}`}>
         <div className="dock-inner">
           {mobileStatus}
-          {(showAskTrump || showPlayTrump) && (
-            <div className="dock-controls has-actions">
-              <div className="action-bar">
-                {showAskTrump && (
-                  <button className="action-btn" onClick={() => sendOnce('ask_trump')}>
-                    <span className="material-symbols-outlined">visibility</span>
-                    Ask Trump
-                  </button>
-                )}
-                {showPlayTrump && (
-                  <button className="action-btn" onClick={() => sendOnce('play_trump')}>Play Trump</button>
-                )}
-              </div>
-            </div>
-          )}
           <div className="my-area">
             {timedOutHand ? renderTimedOut() : (
               vacatedDockPos ? renderVacated(vacatedDockPos) : (
