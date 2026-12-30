@@ -479,16 +479,23 @@ button { cursor: pointer; }
   position: relative;
   background: #fff;
   color: #222;
-  padding: 4px 8px;
+  width: clamp(40px, 5.5vw, 58px);
+  height: clamp(24px, 3.4vw, 32px);
+  padding: 0 4px;
   border-radius: 4px;
   font-size: 1.1875rem;
   font-weight: 700;
-  display: inline-block;
-  line-height: 1.1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  box-sizing: border-box;
+  line-height: 1;
+  white-space: nowrap;
 }
 .mini-card .suit-mark { font-size: 1.1em; }
 .mini-card.red { color: #c0392b; }
-.mini-card.trick-winner { position: relative; border: 2px solid var(--primary); border-radius: 4px; padding: 2px 4px; }
+.mini-card.trick-winner { border: 2px solid var(--primary); border-radius: 4px; padding: 0 2px; }
 .mini-card.trick-winner::after {
   content: '✓';
   position: absolute;
@@ -1792,7 +1799,7 @@ button { cursor: pointer; }
     padding: 4px;
   }
   .review-table .ac-tt-pts, .ac-review-style .ac-tt-pts { font-size: 12px; }
-  .review-table .mini-card, .ac-review-style .mini-card { font-size: 0.75rem; padding: 2px 4px; }
+  .review-table .mini-card, .ac-review-style .mini-card { font-size: 0.75rem; }
   .review-table .trick-leader.review-leader, .ac-review-style .trick-leader.review-leader {
     top: -5px;
     left: -5px;
