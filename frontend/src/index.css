@@ -575,8 +575,8 @@ button { cursor: pointer; }
   flex: 1;
   width: 100%;
   border-radius: 12px;
-  background: #0067C0; /* lighter palette blue (light-primary) */
-  border: 1px solid rgba(96, 205, 255, 0.4);
+  background: #0F7B0F; /* palette green (success) */
+  border: 1px solid rgba(214, 234, 255, 0.22);
   padding: clamp(12px, 2.2vw, 24px);
   display: flex;
   flex-direction: column;
