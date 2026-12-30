@@ -554,7 +554,7 @@ button { cursor: pointer; }
 .game-main {
   flex: 1;
   width: 100%;
-  max-width: none;
+  max-width: 1040px;
   margin: 0 auto;
   padding: clamp(12px, 2.2vw, 24px);
   display: flex;
@@ -581,8 +581,8 @@ button { cursor: pointer; }
   display: flex;
   flex-direction: column;
   gap: clamp(12px, 2vw, 16px);
-  /* Scales with the screen width, not the width of the elements inside. */
-  --slot-card-font: clamp(15px, 4.8vw, 22px);
+  /* Scales vertically with the screen height, not element width. */
+  --slot-card-font: clamp(15px, 1.1vh + 9px, 26px);
 }
 .felt-scorebar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .table-score {
@@ -606,7 +606,7 @@ button { cursor: pointer; }
 .table-score.leading { background: var(--primary); border-color: transparent; color: var(--on-primary); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
 .table-score.leading .score-val { color: var(--on-primary); }
 .seat-row { display: flex; justify-content: center; }
-.felt-middle { display: block; width: 100%; }
+.felt-middle { flex: 1; display: flex; flex-direction: column; width: 100%; min-height: 0; }
 
 /* ---- Seat plates ---- */
 .seat-plate {
@@ -713,9 +713,11 @@ button { cursor: pointer; }
 
 .table-slots {
   position: relative;
+  flex: 1;
   width: 100%;
   max-width: 460px;
-  height: clamp(330px, 84vw, 440px);
+  height: auto;
+  min-height: clamp(300px, 42vh, 360px);
   margin: 0 auto;
 }
 .t-slot { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -730,8 +732,8 @@ button { cursor: pointer; }
   border-radius: 999px;
   background: rgba(26, 26, 26, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  font-size: 10px;
-  line-height: 14px;
+  font-size: clamp(10px, 1.2vh, 12px);
+  line-height: 1.3;
   font-weight: 600;
   white-space: nowrap;
   max-width: 118px;
@@ -748,9 +750,9 @@ button { cursor: pointer; }
 .t-slot-player.team-ns { color: var(--primary); border-color: rgba(96, 205, 255, 0.5); }
 .t-slot-player.team-ew { color: var(--secondary); border-color: rgba(195, 166, 234, 0.5); }
 .t-slot-player.active { border-color: currentColor; box-shadow: 0 0 0 1px currentColor; }
-.t-slot-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+.t-slot-dot { width: clamp(6px, 0.7vh, 7px); height: clamp(6px, 0.7vh, 7px); border-radius: 50%; background: currentColor; flex: 0 0 auto; }
 .t-slot-hand { display: inline-flex; align-items: center; gap: 1px; }
-.t-slot-pip { display: inline-block; width: 4px; height: 9px; border-radius: 1px; background: currentColor; opacity: 0.9; }
+.t-slot-pip { display: inline-block; width: clamp(3px, 0.35vh, 4px); height: clamp(7px, 0.85vh, 10px); border-radius: 1px; background: currentColor; opacity: 0.9; }
 .desktop-slot-name { display: none; }
 .t-slot-card { display: flex; align-items: center; justify-content: center; width: 3em; height: 4.23em; font-size: var(--slot-card-font); }
 .t-slot-card .pc.sm { font-size: 1em; }
@@ -780,8 +782,8 @@ button { cursor: pointer; }
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: clamp(48px, 12vw, 56px);
-  height: clamp(48px, 12vw, 56px);
+  width: clamp(48px, 5.5vh, 60px);
+  height: clamp(48px, 5.5vh, 60px);
   border-radius: 50%;
   display: flex;
   flex-direction: column;
@@ -795,7 +797,7 @@ button { cursor: pointer; }
   pointer-events: none;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
-.center-glyph { font-size: clamp(19px, 4.5vw, 22px); font-weight: 700; line-height: 1; }
+.center-glyph { font-size: clamp(19px, 2.4vh, 24px); font-weight: 700; line-height: 1; }
 .center-label { font-size: 9px; letter-spacing: 0.5px; text-transform: uppercase; font-weight: 600; color: var(--on-surface-variant); }
 .trump-center.red .center-glyph { color: var(--error); }
 .trump-center.black .center-glyph { color: #fff; }
