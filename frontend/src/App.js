@@ -51,7 +51,17 @@ function App() {
   const [showHandLog, setShowHandLog] = useState(false);
   const [ctrlMenuOpen, setCtrlMenuOpen] = useState(false);
   const [mobileAdminOpen, setMobileAdminOpen] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem('tunny_theme');
+    return saved === 'classic' || saved === 'club' ? saved : 'classic';
+  });
   const [version, setVersion] = useState('');
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('tunny_theme', theme);
+  }, [theme]);
 
   const sendOnce = useCallback((type, payload) => {
     if (actionLockRef.current) return;
@@ -178,6 +188,7 @@ function App() {
     const trumpVisible = !!gameState?.trumpSuit;
     const isRedTrump = gameState?.trumpSuit === '♥' || gameState?.trumpSuit === '♦';
     return (
+      <>
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand-group">
@@ -223,10 +234,74 @@ function App() {
               <a className="icon-btn" href="/instructions" target="_blank" rel="noreferrer" aria-label="How to play" title="How to play">
                 <span className="material-symbols-outlined">help</span>
               </a>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setShowSettings(true)}
+                aria-label="Settings"
+                title="Settings"
+              >
+                <span className="material-symbols-outlined">settings</span>
+              </button>
             </div>
           )}
         </div>
       </header>
+      {showSettings && (
+        <div className="settings-backdrop" onClick={() => setShowSettings(false)}>
+          <div
+            className="settings-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Settings"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="settings-head">
+              <h3>Settings</h3>
+              <button
+                type="button"
+                className="admin-sheet-close"
+                onClick={() => setShowSettings(false)}
+                aria-label="Close settings"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            <div className="settings-section">
+              <div className="settings-label">Theme</div>
+              <div className="theme-options">
+                <button
+                  type="button"
+                  className={`theme-option${theme === 'classic' ? ' selected' : ''}`}
+                  onClick={() => setTheme('classic')}
+                >
+                  <span className="theme-swatches">
+                    <span className="theme-swatch" style={{ background: '#1a5c1a' }} />
+                    <span className="theme-swatch" style={{ background: '#f0c040' }} />
+                    <span className="theme-swatch" style={{ background: '#2d6e2d' }} />
+                  </span>
+                  <span className="theme-option-title">Classic</span>
+                  <span className="theme-option-desc">Green &amp; gold</span>
+                </button>
+                <button
+                  type="button"
+                  className={`theme-option${theme === 'club' ? ' selected' : ''}`}
+                  onClick={() => setTheme('club')}
+                >
+                  <span className="theme-swatches">
+                    <span className="theme-swatch" style={{ background: '#202020' }} />
+                    <span className="theme-swatch" style={{ background: '#60CDFF' }} />
+                    <span className="theme-swatch" style={{ background: '#C3A6EA' }} />
+                  </span>
+                  <span className="theme-option-title">Tunny Club</span>
+                  <span className="theme-option-desc">Dark blue</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
     );
   };
 

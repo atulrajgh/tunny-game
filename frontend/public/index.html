@@ -17,6 +17,13 @@
     <link rel="icon" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <title>Tunny Club</title>
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('tunny_theme') || 'classic';
+      } catch (e) {
+        document.documentElement.dataset.theme = 'classic';
+      }
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
