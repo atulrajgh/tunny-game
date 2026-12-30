@@ -489,6 +489,13 @@ class Game {
       const j = Math.floor(Math.random() * (i + 1));
       [open[i], open[j]] = [open[j], open[i]];
     }
+    // The live positions map is the source of truth: if the host's Player
+    // object carries a stale position not present in positions, clear it so
+    // adminSit can place them again.
+    if (admin && admin.position && this.positions[admin.position] !== admin.id) {
+      admin.position = null;
+      admin.team = null;
+    }
     const seated = [];
     let i = 0;
     const humans = this.players.filter((p) => !p.isBot && !p.position);
@@ -1419,10 +1426,12 @@ class Game {
       }));
     }
 if (viewer) {
+        const viewerPos = viewer.position && this.positions[viewer.position] === viewer.id ? viewer.position : null;
+        const viewerSeated = !isSpectator && !!viewerPos;
         state.me = {
-          id: viewer.id, name: viewer.name, position: viewer.position,
-          hand: isSpectator ? [] : this.checkMemo('me:' + viewer.id, viewer.hand).map(c => ({ suit: c.suit, rank: c.rank })),
-          isAdmin: viewer.isAdmin, isSpectator: !!isSpectator, isBot: viewer.isBot, team: viewer.team,
+          id: viewer.id, name: viewer.name, position: viewerPos,
+          hand: viewerSeated ? this.checkMemo('me:' + viewer.id, viewer.hand).map(c => ({ suit: c.suit, rank: c.rank })) : [],
+          isAdmin: viewer.isAdmin, isSpectator: !!isSpectator, isBot: viewer.isBot, team: viewerSeated ? viewer.team : null,
           bid: viewer.bid, score: viewer.score,
           wonPoints: viewer.wonPoints || 0, gamesPlayed: viewer.gamesPlayed || 0,
           cutCard: viewer.cutCard ? { suit: viewer.cutCard.suit, rank: viewer.cutCard.rank } : null
@@ -1555,6 +1564,19 @@ if (viewer) {
     this.teamTricks = { 'N-S': 0, 'E-W': 0 };
     this.teamPoints = { 'N-S': 0, 'E-W': 0 };
     this.spectators = [];
+    if (savedAdmin) {
+      // The host survives Reset Game as an unseated host. Clear any seat/hand
+      // state left from the previous game so they don't shadow a seat that no
+      // longer exists or block Assign Seats from seating them.
+      savedAdmin.position = null;
+      savedAdmin.team = null;
+      savedAdmin.hand = [];
+      savedAdmin.bid = null;
+      savedAdmin.playedCard = null;
+      savedAdmin.cutCard = null;
+      savedAdmin.score = 0;
+      savedAdmin.isAdmin = true;
+    }
     this.admin = savedAdmin;
     this.adminId = savedAdmin ? savedAdmin.id : null;
     this.positions = {}; this.leadSuit = null;

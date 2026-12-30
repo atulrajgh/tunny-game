@@ -624,6 +624,7 @@ button { cursor: pointer; }
   gap: clamp(12px, 2vw, 16px);
   /* Scales vertically with the screen height, not element width. */
   --slot-card-font: clamp(15px, 3.1vh, 58px);
+  --slot-gap: 4px;
 }
 .felt-scorebar { display: flex; align-items: center; justify-content: space-between; gap: clamp(8px, 0.8vh, 12px); }
 .table-score {
@@ -777,7 +778,7 @@ button { cursor: pointer; }
   min-height: clamp(320px, 46vh, 400px);
   margin: 0 auto;
 }
-.t-slot { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.t-slot { position: absolute; display: flex; flex-direction: column; align-items: center; gap: var(--slot-gap); }
 .t-slot-name { font-size: clamp(12px, 1.3vh, 17px); line-height: clamp(16px, 1.6vh, 21px); font-weight: 600; color: var(--on-primary-container); text-align: center; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Compact, team-coloured player labels embedded in the trick slots (phone only). */
@@ -833,6 +834,68 @@ button { cursor: pointer; }
 .t-slot-s { bottom: 0; left: 50%; transform: translateX(-50%); }
 .t-slot-w { left: 0; top: 50%; transform: translateY(-50%); }
 .t-slot-e { right: 0; top: 50%; transform: translateY(-50%); }
+
+.t-slot-action {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  height: 4.23em;
+  font-size: var(--slot-card-font);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.t-slot-action .trump-slot-btn, .t-slot-action .table-flow-btn { pointer-events: auto; }
+.slot-action-item { display: inline-flex; flex-direction: column; align-items: center; gap: clamp(2px, 0.35vh, 5px); }
+.slot-flow-hint { font-size: clamp(9px, 1vh, 12px); line-height: 1.25; font-weight: 500; color: rgba(214, 234, 255, 0.85); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); white-space: nowrap; }
+.t-slot-action .table-flow-btn {
+  padding: clamp(4px, 0.55vh, 8px) clamp(12px, 1.4vh, 18px);
+  border-radius: 999px;
+  font-size: clamp(11px, 1.25vh, 16px);
+  line-height: 1.2;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.center-flow-action {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 0.8vh, 12px);
+  max-width: 74%;
+  pointer-events: none;
+}
+.center-flow-action.names { top: calc(50% - (var(--slot-card-font) * 4.23 + var(--slot-gap)) / 2); }
+.center-flow-action > * { pointer-events: auto; }
+.center-flow-action .table-flow-btn {
+  padding: clamp(6px, 0.75vh, 12px) clamp(14px, 1.6vh, 22px);
+  border-radius: 999px;
+  font-size: clamp(12px, 1.35vh, 17px);
+  line-height: 1.25;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+.action-btn.trump-slot-btn {
+  padding: clamp(4px, 0.55vh, 8px) clamp(10px, 1.2vh, 16px);
+  gap: clamp(3px, 0.4vh, 6px);
+  border-radius: 999px;
+  border: 1px solid rgba(96, 205, 255, 0.6);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: clamp(11px, 1.25vh, 16px);
+  line-height: 1.2;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+.action-btn.trump-slot-btn:hover { background: var(--tertiary); }
+.action-btn.trump-slot-btn .material-symbols-outlined { font-size: clamp(14px, 1.5vh, 20px); }
 
 .center-marker {
   position: absolute;
@@ -1097,32 +1160,32 @@ button { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   gap: clamp(5px, 0.6vh, 8px);
-  padding: clamp(3px, 0.35vh, 5px) clamp(7px, 0.75vh, 11px);
-  border-radius: 6px;
-  background: rgba(26, 26, 26, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
   color: var(--on-surface);
-  font-size: clamp(11px, 1.15vh, 15px);
-  line-height: clamp(14px, 1.45vh, 19px);
+  font-size: clamp(12px, 1.25vh, 16px);
+  line-height: inherit;
   font-weight: 600;
   white-space: nowrap;
 }
-.status-seat.team-ns { border-color: rgba(96, 205, 255, 0.45); }
-.status-seat.team-ew { border-color: rgba(195, 166, 234, 0.45); }
 .status-seat .status-dot { width: clamp(6px, 0.7vh, 9px); height: clamp(6px, 0.7vh, 9px); border-radius: 50%; background: var(--on-surface); flex: 0 0 auto; }
 .status-seat.team-ns .status-dot { background: var(--primary); }
 .status-seat.team-ew .status-dot { background: var(--secondary); }
 .status-seat .status-role { color: var(--on-surface-variant); font-weight: 500; }
 .status-seat .status-chip {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: clamp(10px, 1.05vh, 13px);
-  line-height: clamp(12px, 1.3vh, 17px);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
   color: var(--on-surface-variant);
-  background: var(--surface-lowest);
-  border: 1px solid var(--outline-variant);
-  border-radius: 4px;
-  padding: 1px clamp(4px, 0.4vh, 6px);
+  font-weight: 500;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
 }
+.status-seat .status-chip::before { content: '·'; margin-right: clamp(4px, 0.45vh, 6px); opacity: 0.65; }
 .status-seat .badge-turn { padding: clamp(2px, 0.25vh, 4px) clamp(6px, 0.6vh, 9px); font-size: clamp(10px, 1.05vh, 13px); line-height: clamp(12px, 1.3vh, 17px); letter-spacing: 0.3px; }
 .status-messages { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 8px; text-align: center; }
 .status-bar button {
@@ -2095,7 +2158,6 @@ button { cursor: pointer; }
 }
 :root[data-theme="classic"] .trick-well-info,
 :root[data-theme="classic"] .table-score,
-:root[data-theme="classic"] .status-seat,
 :root[data-theme="classic"] .t-slot-player,
 :root[data-theme="classic"] .center-marker,
 :root[data-theme="classic"] .seat-plate,
@@ -2120,12 +2182,10 @@ button { cursor: pointer; }
 }
 :root[data-theme="classic"] .ac-btn.green:hover { background: rgba(240, 192, 64, 0.24); }
 :root[data-theme="classic"] .t-slot-player.team-ns,
-:root[data-theme="classic"] .status-seat.team-ns,
 :root[data-theme="classic"] .review-score-card.team-ns,
 :root[data-theme="classic"] .ac-pos-badge.team-ns,
 :root[data-theme="classic"] .ac-player-row.team-ns { border-color: rgba(240, 192, 64, 0.55); }
 :root[data-theme="classic"] .t-slot-player.team-ew,
-:root[data-theme="classic"] .status-seat.team-ew,
 :root[data-theme="classic"] .review-score-card.team-ew,
 :root[data-theme="classic"] .ac-pos-badge.team-ew,
 :root[data-theme="classic"] .ac-player-row.team-ew { border-color: rgba(160, 208, 160, 0.55); }
@@ -2347,8 +2407,8 @@ button { cursor: pointer; }
     font-size: 11px;
     line-height: 14px;
   }
-  .game-shell .status-bar .status-seat { padding: 1px 5px; font-size: 10px; line-height: 12px; }
-  .game-shell .status-bar .status-seat .status-chip { font-size: 9px; line-height: 10px; padding: 0 3px; }
+  .game-shell .status-bar .status-seat { padding: 0; font-size: 10px; line-height: 12px; }
+  .game-shell .status-bar .status-seat .status-chip { font-size: 10px; line-height: 12px; padding: 0; }
   .game-shell .status-bar button { padding: 3px 8px; font-size: 11px; }
   .game-shell .dock-hint { font-size: 12px; line-height: 18px; }
   .game-shell .dock-controls { padding: 4px 8px; }
@@ -2361,8 +2421,8 @@ button { cursor: pointer; }
 
 /* Smaller phones in portrait: shrink the central bidding board / trick cards so they clear the slot labels. */
 @media (max-height: 700px) and (orientation: portrait) {
-  .game-shell .table-felt { --slot-card-font: clamp(14px, 2.2vh, 20px); }
-  .game-shell .t-slot { gap: 2px; }
+  .game-shell .table-felt { --slot-card-font: clamp(14px, 2.2vh, 20px); --slot-gap: 2px; }
+  .game-shell .t-slot { gap: var(--slot-gap); }
   .game-shell .t-slot-player { padding: 1px 5px; font-size: 9px; }
   .game-shell .t-slot-player .t-slot-name { font-size: 9px; line-height: 1.2; }
   .game-shell .t-slot-dot { width: 5px; height: 5px; }
@@ -2400,7 +2460,7 @@ button { cursor: pointer; }
   .design-shell .icon-btn .material-symbols-outlined { font-size: 3.4vw; }
   .game-shell .game-main { padding: 2vw; }
   .game-shell .table-rail { padding: 1.6vw; border-radius: 2.4vw; }
-  .game-shell .table-felt { padding: 2.4vw; gap: 2.2vw; border-radius: 2.4vw; --slot-card-font: 7.3vw; }
+  .game-shell .table-felt { padding: 2.4vw; gap: 2.2vw; border-radius: 2.4vw; --slot-card-font: 7.3vw; --slot-gap: 1vw; }
   .game-shell .felt-scorebar { gap: 1.6vw; }
   .game-shell .table-score { width: 22vw; padding: 1.2vw 2vw; gap: 1.5vw; font-size: 3.1vw; line-height: 4vw; border-radius: 1.4vw; letter-spacing: 0.04em; }
   .game-shell .table-score .score-val { font-size: 3.4vw; line-height: 4vw; }
@@ -2411,7 +2471,7 @@ button { cursor: pointer; }
   .game-shell .trick-well-info .contract-progress { font-size: 2.8vw; line-height: 1.3; padding-top: 1vw; }
   .game-shell .trick-well-info .table-flow-btn { font-size: 3vw; line-height: 1.3; padding: 1vw 2.4vw; border-radius: 1.2vw; }
   .game-shell .table-slots { max-width: 88vw; max-height: 110vw; margin: 0 auto; }
-  .game-shell .t-slot { gap: 1vw; }
+  .game-shell .t-slot { gap: var(--slot-gap); }
   .game-shell .t-slot-player { font-size: 3vw; line-height: 1.25; padding: 1vw 2vw; gap: 1vw; max-width: 30vw; }
   .game-shell .t-slot-player .t-slot-name { font-size: 2.5vw; line-height: 1.25; max-width: 18vw; }
   .game-shell .t-slot-dot { width: 1.6vw; height: 1.6vw; }
@@ -2419,6 +2479,11 @@ button { cursor: pointer; }
   .game-shell .center-marker { width: 13vw; height: 13vw; }
   .game-shell .center-glyph { font-size: 6vw; }
   .game-shell .center-label { font-size: 1.9vw; }
+  .game-shell .action-btn.trump-slot-btn { padding: 1.2vw 2.6vw; gap: 1vw; font-size: 2.6vw; line-height: 1.25; }
+  .game-shell .action-btn.trump-slot-btn .material-symbols-outlined { font-size: 3.2vw; }
+  .game-shell .t-slot-action .table-flow-btn { padding: 1.2vw 2.8vw; font-size: 2.6vw; line-height: 1.25; }
+  .game-shell .slot-flow-hint { font-size: 2.1vw; }
+  .game-shell .center-flow-action .table-flow-btn { padding: 1.4vw 3vw; font-size: 2.8vw; line-height: 1.25; }
   .game-shell .bidding-board { min-width: 34vw; max-width: 50vw; padding: 1.6vw 2vw; border-radius: 2vw; }
   .game-shell .bidding-board-title { font-size: 2.6vw; line-height: 1.3; margin-bottom: 0.6vw; }
   .game-shell .bidding-board-sub { font-size: 2.4vw; margin-bottom: 0.6vw; }
@@ -2430,9 +2495,9 @@ button { cursor: pointer; }
   .game-shell .action-dock { padding: 2.5vw 3vw; padding-bottom: calc(4vw + env(safe-area-inset-bottom, 0px)); }
   .game-shell .dock-inner { gap: 2.4vw; }
   .game-shell .status-bar { font-size: 3.2vw; line-height: 1.35; gap: 1.4vw; padding: 1.8vw 2vw; border-radius: 1.4vw; }
-  .game-shell .status-seat { font-size: 2.8vw; line-height: 1.3; gap: 1vw; padding: 1vw 1.8vw; border-radius: 1.2vw; }
+  .game-shell .status-seat { font-size: 3vw; line-height: 1.3; gap: 1vw; padding: 0; border-radius: 0; }
   .game-shell .status-seat .status-dot { width: 1.5vw; height: 1.5vw; }
-  .game-shell .status-seat .status-chip { font-size: 2.4vw; line-height: 1.3; padding: 0.4vw 1vw; border-radius: 0.8vw; }
+  .game-shell .status-seat .status-chip { font-size: 3vw; line-height: 1.3; padding: 0; border-radius: 0; }
   .game-shell .status-seat .badge-turn { font-size: 2.4vw; line-height: 1.3; padding: 0.8vw 1.4vw; }
   .game-shell .status-bar button { font-size: 3vw; padding: 1.2vw 2.4vw; border-radius: 1.2vw; }
   .game-shell .my-area { padding: 0.6vw 0; gap: 2vw; }

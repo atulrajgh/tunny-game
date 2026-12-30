@@ -932,6 +932,35 @@ describe('reset', () => {
     assert.deepEqual(g.vacatedHands, {}, 'vacated seats are cleared');
   });
 
+  it('keeps the host as an unseated host after reset so Assign Seats works', () => {
+    const g = new Game('r');
+    g.addPlayer('Admin', true);
+    g.ensureBots();
+    assert.ok(g.adminSit('E'), 'host takes a seat');
+    g.state = 'playing';
+    g.admin.hand = [C('♠', 'J')];
+    g.reset();
+    assert.equal(g.state, 'waiting');
+    assert.equal(g.admin.position, null, 'stale host seat cleared');
+    assert.equal(g.admin.team, null);
+    assert.deepEqual(g.admin.hand, [], 'stale host hand cleared');
+    const res = g.assignSeats(g.admin.id);
+    assert.ok(res, 'Assign Seats succeeds after reset');
+    assert.equal(res.length, 4, 'host + 3 bots fill the table');
+    assert.equal(Object.keys(g.positions).length, 4);
+    assert.ok(g.admin.position && g.positions[g.admin.position] === g.admin.id, 'host is seated in the live positions map');
+  });
+
+  it('ignores a stale admin position when assigning seats', () => {
+    const { g } = makeGame();
+    g.reset();
+    g.admin.position = 'E'; // stale value not backed by g.positions
+    const res = g.assignSeats(g.admin.id);
+    assert.ok(res);
+    assert.equal(res.length, 4, 'stale admin position does not leave a seat empty');
+    assert.equal(Object.keys(g.positions).length, 4);
+  });
+
   it('clears the admin when keepAdmin is false (Join after game over)', () => {
     const { g } = makeGame();
     setupPlaying(g, { declarer: 'N', dealer: 'N', trumpSuit: '♥', hands: DEFAULT_HANDS });
