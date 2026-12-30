@@ -489,10 +489,6 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
 
   // The current "who is acting" line, folded into the unified message bar.
   const currentActionText = [
-    gameState.state === 'waiting' && (tableFull
-      ? (isAdmin ? 'Waiting — the table is full; cut for the dealer' : `${seatedCount}/4 seated — any seated player can cut for the dealer`)
-      : `Only ${seatedCount}/4 seated — assign seats to fill the table`),
-    gameState.state === 'cut' && (isAdmin ? 'Cut complete — start the game to set the dealer' : 'Cut complete — any seated player can start the game'),
     isBidding && `${curPlayer?.name || 'Someone'} is bidding${isAdmin && vacatedTurnPos ? ' — you bid this seat' : ''}${highestBid ? ` · High bid ${highestBid}` : ''}`,
     isTrump && (isDeclarer
       ? 'Select trump — tap a card from your hand'
@@ -1071,32 +1067,6 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
           <button className="action-btn" disabled={!canStartFlow} onClick={() => sendOnce('redeal')}>Redeal</button>
         </span>
       )}
-      {gameState.state === 'waiting' && (
-        <span className="flow-msg">
-          {!tableFull && (
-            <>
-              <button className="action-btn" disabled={!assignSeatsEnabled}
-                onClick={() => sendOnce('assign_seats')}>Assign Seats</button>
-              {!isAdmin && <span className="flow-hint"> (admin only)</span>}
-              <span className="flow-hint"> — or seat players/bots from the People list</span>
-            </>
-          )}
-          {tableFull && (
-            <>
-              <button className="action-btn" disabled={!canStartFlow || humanSeated < 1}
-                onClick={() => sendOnce('start_game')}>Determine Dealer</button>
-              {!canStartFlow && <span className="flow-hint"> (seated players only)</span>}
-            </>
-          )}
-        </span>
-      )}
-      {gameState.state === 'cut' && (
-        <span className="flow-msg">
-          <button className="action-btn" disabled={!canStartFlow}
-            onClick={() => sendOnce('cut_done')}>Start Game</button>
-          {!canStartFlow && <span className="flow-hint"> (seated players only)</span>}
-        </span>
-      )}
       {timedOut && (
         <span className="timeout-msg">
           {timedOut.playerId ? `${timedOut.playerName} timed out!` : `${timedOut.playerName}'s seat needs you!`}
@@ -1163,6 +1133,26 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                 {!isBidding && (
                   <div className="trick-well-info">
                     <span>{isPlaying && gameState.handNumber > 0 ? `Hand ${gameState.handNumber} · ` : ''}{tableStatusLabel}</span>
+                    {gameState.state === 'waiting' && (!tableFull ? (
+                      <>
+                        <button className="table-flow-btn" disabled={!assignSeatsEnabled}
+                          onClick={() => sendOnce('assign_seats')}>Assign Seats</button>
+                        {!isAdmin && <span className="flow-hint">admin only</span>}
+                      </>
+                    ) : (
+                      <>
+                        <button className="table-flow-btn" disabled={!canStartFlow || humanSeated < 1}
+                          onClick={() => sendOnce('start_game')}>Determine Dealer</button>
+                        {(!canStartFlow || humanSeated < 1) && <span className="flow-hint">seated human required</span>}
+                      </>
+                    ))}
+                    {gameState.state === 'cut' && (
+                      <>
+                        <button className="table-flow-btn" disabled={!canStartFlow}
+                          onClick={() => sendOnce('cut_done')}>Start Game</button>
+                        {!canStartFlow && <span className="flow-hint">seated players only</span>}
+                      </>
+                    )}
                     {isPlaying && (
                       <>
                         <span>· HCP in pot:</span>
