@@ -1381,12 +1381,27 @@ button { cursor: pointer; }
 .ac-group-label { font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: 0.72px; text-transform: uppercase; color: var(--secondary); margin: 12px 0 6px; }
 .ac-group-label:first-of-type { margin-top: 4px; }
 
+.ac-people-cols,
 .ac-player-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
+  display: grid;
+  grid-template-columns: 26px minmax(70px, 1fr) 62px 42px 52px 52px minmax(44px, auto);
   align-items: center;
-  gap: 8px 12px;
+  gap: 6px 8px;
+}
+.ac-people-cols {
+  padding: 0 12px 6px;
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--on-surface-variant);
+}
+.ac-people-cols span:nth-child(3),
+.ac-people-cols span:nth-child(4),
+.ac-people-cols span:nth-child(5),
+.ac-people-cols span:nth-child(6) { text-align: center; }
+.ac-player-row {
   padding: 8px 12px;
   border-radius: 8px;
   margin-bottom: 6px;
@@ -1397,7 +1412,20 @@ button { cursor: pointer; }
 .ac-player-row.team-ns { border-left: 3px solid rgba(96, 205, 255, 0.65); }
 .ac-player-row.team-ew { border-left: 3px solid rgba(195, 166, 234, 0.65); }
 .ac-player-row:hover { background: var(--surface-high); }
-.ac-player-row .ac-name { font-weight: 600; }
+.ac-player-row .ac-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-pos-badge, .ac-hand-count, .ac-stat, .ac-team { justify-self: center; }
+.ac-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  color: var(--on-surface);
+  white-space: nowrap;
+}
+.ac-stat-label { display: none; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 9px; line-height: 12px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--on-surface-variant); font-weight: 700; }
 .ac-pos-badge {
   display: inline-flex;
   align-items: center;
@@ -1442,12 +1470,13 @@ button { cursor: pointer; }
   background: var(--surface-lowest);
   border: 1px solid var(--outline-variant);
   color: var(--on-surface-variant);
-  padding: 2px 8px;
+  padding: 2px 6px;
   border-radius: 4px;
-  margin-left: 6px;
+  margin-left: 0;
   flex-shrink: 0;
+  white-space: nowrap;
 }
-.ac-player-row .ac-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; flex-wrap: wrap; margin-left: auto; }
+.ac-player-row .ac-actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-shrink: 0; flex-wrap: wrap; margin-left: 0; justify-self: end; }
 
 .ac-btn {
   min-width: 44px;
@@ -1805,7 +1834,11 @@ button { cursor: pointer; }
     padding-bottom: 6px;
   }
   .admin-sheet .ac-group-label { font-size: 9px; line-height: 12px; margin: 8px 0 4px; }
+  .admin-sheet .ac-people-cols { display: none; }
   .admin-sheet .ac-player-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     padding: 4px 8px;
     gap: 4px 6px;
     margin-bottom: 4px;
@@ -1815,8 +1848,17 @@ button { cursor: pointer; }
   .admin-sheet .ac-pos-badge { width: 22px; height: 22px; font-size: 11px; }
   .admin-sheet .ac-hand-count { padding: 1px 4px; gap: 3px; font-size: 10px; }
   .admin-sheet .ac-hand-pip { width: 3px; height: 7px; }
-  .admin-sheet .ac-team { font-size: 10px; padding: 1px 5px; }
-  .admin-sheet .ac-player-row .ac-actions { gap: 4px; }
+  .admin-sheet .ac-stat {
+    padding: 1px 4px;
+    border: 1px solid var(--outline-variant);
+    border-radius: 4px;
+    background: rgba(26, 26, 26, 0.6);
+    font-size: 10px;
+    line-height: 14px;
+  }
+  .admin-sheet .ac-stat-label { display: inline; }
+  .admin-sheet .ac-team { font-size: 10px; padding: 1px 5px; margin-left: 0; }
+  .admin-sheet .ac-player-row .ac-actions { gap: 4px; margin-left: auto; }
 }
 @media (max-width: 640px) {
   .review-table .ac-trick-table-header, .review-table .ac-trick-table-row,

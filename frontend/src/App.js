@@ -15,6 +15,21 @@ function handHCPRequirement(bid) {
   return bid + 100;
 }
 
+// Project the points a completed hand is about to award, using the same rules as
+// confirmHand() on the server.
+function previewHandAward(state) {
+  if (!state || !state.declarer || !state.highestBid) return null;
+  const declarerTeam = ['N', 'S'].includes(state.declarer.position) ? 'N-S' : 'E-W';
+  const defendingTeam = declarerTeam === 'N-S' ? 'E-W' : 'N-S';
+  const declarerHcp = state.teamPoints?.[declarerTeam] || 0;
+  const made = declarerHcp >= handHCPRequirement(state.highestBid);
+  const basePts = state.highestBid >= 100 ? 2 : 1;
+  const winnerTeam = made ? declarerTeam : defendingTeam;
+  let pts = made ? basePts : basePts * 2;
+  if ((state.teamPoints?.[winnerTeam] || 0) >= 300) pts += 2;
+  return { winnerTeam, pts };
+}
+
 function App() {
   if (window.location.pathname === '/ui') {
     return <UIViewer />;
@@ -355,24 +370,9 @@ function App() {
     const rows = buildTrickRows(gameState.trickHistory || []);
     // Show the match score including the points this hand is about to award.
     // Mirrors confirmHand() scoring so the review totals match once confirmed.
-    const previewScores = {
-      'N-S': gameState.scores?.['N-S'] || 0,
-      'E-W': gameState.scores?.['E-W'] || 0,
-    };
-    if (gameState.declarer && gameState.highestBid) {
-      const dTeam = ['N', 'S'].includes(gameState.declarer.position) ? 'N-S' : 'E-W';
-      const defTeam = dTeam === 'N-S' ? 'E-W' : 'N-S';
-      const declarerHcp = gameState.teamPoints?.[dTeam] || 0;
-      const required = handHCPRequirement(gameState.highestBid);
-      const basePts = gameState.highestBid >= 100 ? 2 : 1;
-      const made = declarerHcp >= required;
-      const winnerTeam = made ? dTeam : defTeam;
-      let pts = made ? basePts : basePts * 2;
-      if ((gameState.teamPoints?.[winnerTeam] || 0) >= 300) pts += 2;
-      previewScores[winnerTeam] += pts;
-    }
-    const nsReviewScore = previewScores['N-S'];
-    const ewReviewScore = previewScores['E-W'];
+    const handAward = previewHandAward(gameState);
+    const nsReviewScore = (gameState.scores?.['N-S'] || 0) + (handAward?.winnerTeam === 'N-S' ? handAward.pts : 0);
+    const ewReviewScore = (gameState.scores?.['E-W'] || 0) + (handAward?.winnerTeam === 'E-W' ? handAward.pts : 0);
     return (
       <div className="design-shell review-screen">
         {renderTopBar('game')}
@@ -761,6 +761,7 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
     if (!isAdmin || isSpectator) return null;
     const log = gameState.lastHandLog;
     const tableFull = Object.keys(gameState.positions || {}).length === 4;
+    const handAward = gameState.state === 'hand_review' ? previewHandAward(gameState) : null;
     const humanSpectators = (gameState.spectators || []).filter(s => !s.isBot);
     const botSpectators = (gameState.spectators || []).filter(s => s.isBot);
     const trickOrder = ['N', 'S', 'E', 'W'];
@@ -829,7 +830,14 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
         const pp = posOverride && p.position !== pos ? { ...p, position: pos } : p;
         count = seatCardCount(pp, pos, vacatedAt(pos));
       }
-      return { pos, teamCls, teamLabel, count };
+      const teamKey = pos ? (teamCls === 'team-ns' ? 'N-S' : 'E-W') : null;
+      let won = p?.wonPoints || 0;
+      let games = p?.gamesPlayed || 0;
+      if (handAward && pos) {
+        games += 1;
+        if (teamKey === handAward.winnerTeam) won += handAward.pts;
+      }
+      return { pos, teamCls, teamLabel, count, won, games };
     };
     const renderAdminHand = (count, teamCls) => {
       if (!count) return null;
@@ -860,11 +868,22 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
             <div className="ac-panel-header">
               <h3>People</h3>
             </div>
+            <div className="ac-people-cols" aria-hidden="true">
+              <span />
+              <span>Player</span>
+              <span>Cards</span>
+              <span>Won</span>
+              <span>Games</span>
+              <span>Team</span>
+              <span />
+            </div>
             <div className="ac-group-label">Host</div>
             <div className={`ac-player-row${hostMeta.teamCls ? ' ' + hostMeta.teamCls : ''}`}>
               <span className={`ac-pos-badge ${hostMeta.teamCls || 'empty'}`} title="Seat">{hostMeta.pos || '–'}</span>
               <span className="ac-name">You <span className="host-tag">HOST</span></span>
               {renderAdminHand(hostMeta.count, hostMeta.teamCls)}
+              <span className="ac-stat" title="Points won"><span className="ac-stat-label">Won </span><span className="ac-stat-val">{hostMeta.won}</span></span>
+              <span className="ac-stat" title="Games played"><span className="ac-stat-label">Games </span><span className="ac-stat-val">{hostMeta.games}</span></span>
               <span className="ac-team">{hostMeta.teamLabel || 'Unseated'}</span>
               <div className="ac-actions">
                 {hostSeated ? (
@@ -890,6 +909,8 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                     <span className={`ac-pos-badge ${meta.teamCls || 'empty'}`} title="Seat">{meta.pos || '–'}</span>
                     <span className="ac-name">{b.name}<span className="bot-tag">BOT</span>{b.online === false ? <span className="offline-tag">reconnecting</span> : null}</span>
                     {renderAdminHand(meta.count, meta.teamCls)}
+                    <span className="ac-stat" title="Points won"><span className="ac-stat-label">Won </span><span className="ac-stat-val">{meta.won}</span></span>
+                    <span className="ac-stat" title="Games played"><span className="ac-stat-label">Games </span><span className="ac-stat-val">{meta.games}</span></span>
                     <span className="ac-team">{meta.teamLabel || 'Unseated'}</span>
                     <div className="ac-actions">
                       {!b.position && !tableFull && ['N','S','E','W'].filter(seatOpenFor).map(pos => (
@@ -921,6 +942,8 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                     <span className={`ac-pos-badge ${meta.teamCls || 'empty'}`} title="Seat">{meta.pos || '–'}</span>
                     <span className="ac-name">{s.name}{s.isBot ? <span className="bot-tag">BOT</span> : null}</span>
                     {renderAdminHand(meta.count, meta.teamCls)}
+                    <span className="ac-stat" title="Points won"><span className="ac-stat-label">Won </span><span className="ac-stat-val">{meta.won}</span></span>
+                    <span className="ac-stat" title="Games played"><span className="ac-stat-label">Games </span><span className="ac-stat-val">{meta.games}</span></span>
                     <span className="ac-team">{meta.teamLabel || 'Unseated'}</span>
                     <div className="ac-actions">
                       {(!s.position || canReseatHuman) && ['N','S','E','W'].filter(seatOpenFor).map(pos => (
