@@ -494,7 +494,9 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
       : `Only ${seatedCount}/4 seated — assign seats to fill the table`),
     gameState.state === 'cut' && (isAdmin ? 'Cut complete — start the game to set the dealer' : 'Cut complete — any seated player can start the game'),
     isBidding && `${curPlayer?.name || 'Someone'} is bidding${isAdmin && vacatedTurnPos ? ' — you bid this seat' : ''}`,
-    isTrump && `${players.find(p => p.position === gameState.declarer?.position)?.name || 'Declarer'} is selecting trump${isAdmin && declarerVacated ? ' — you choose for this seat' : ''}`,
+    isTrump && (isDeclarer
+      ? 'Select trump — tap a card from your hand'
+      : `${players.find(p => p.position === gameState.declarer?.position)?.name || 'Declarer'} is selecting trump${isAdmin && declarerVacated ? ' — you choose for this seat' : ''}`),
     gameState.state === 'redeal_pending' && null,
     isPlaying && `${curPlayer?.name || 'Someone'}'s turn${isAdmin && vacatedTurnPos ? ' — you play this seat' : ''}`,
     gameState.state === 'hand_review' && 'Hand review — waiting for admin to confirm',
@@ -1114,7 +1116,7 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
   const myCards = showMySeat ? seatCardCount(playerAtPos(myPos), myPos, vacatedAt(myPos)) : 0;
   const myHcp = myTeam ? (gameState.teamPoints?.[myTeam] || 0) : 0;
   const hasAnyMessage = !!(currentActionText || !socketConnected || error || gameState.redealPending || timedOut || stuckSeat || (isMyTurn && isPlaying && !isSpectator));
-  const myTurnHighlight = !!(isMyTurn && (isPlaying || isBidding || (isTrump && isDeclarer)) && !isSpectator);
+  const myTurnHighlight = !!(!isSpectator && ((isTrump && isDeclarer) || (isMyTurn && (isPlaying || isBidding))));
   const dockTeamClass = myTeam === 'N-S' ? ' team-ns' : (myTeam === 'E-W' ? ' team-ew' : '');
   const mobileStatus = (showMySeat || hasAnyMessage) ? (
     <div className={`status-bar${error ? ' error' : ''}`}>
@@ -1125,7 +1127,9 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
           <span className="status-role">{POSITION_NAMES[myPos]} · {seatRole(myPos)}</span>
           {myCards > 0 && <span className="status-chip">{myCards} cards</span>}
           {(isPlaying || isBidding || isTrump) && <span className="status-chip">{myHcp} HCP</span>}
-          {isMyTurn && isPlaying && <span className="badge-turn">Your turn</span>}
+          {((isMyTurn && isPlaying) || (isTrump && isDeclarer)) && (
+            <span className="badge-turn">{isTrump ? 'Choose trump' : 'Your turn'}</span>
+          )}
         </div>
       )}
       {hasAnyMessage && <div className="status-messages">{renderStatusMessages(true)}</div>}
@@ -1315,11 +1319,15 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                 ) : (
                   <div className="my-hand hand-row">
                     {sortHand(me?.hand).map((c, i) => {
-                      const canPlay = isMyTurn && isPlaying && !isBidding && !isTrump;
+                      const canChooseTrump = isTrump && isDeclarer;
+                      const canPlay = canChooseTrump || (isMyTurn && isPlaying && !isBidding && !isTrump);
                       return (
                         <button key={i} className={`hand-card${canPlay ? ' playable' : ''}`}
                           disabled={!canPlay}
-                          onClick={() => canPlay && sendOnce('play', { card: { suit: c.suit, rank: c.rank } })}>
+                          onClick={() => {
+                            if (canChooseTrump) sendOnce('choose_trump', { card: { suit: c.suit, rank: c.rank } });
+                            else if (canPlay) sendOnce('play', { card: { suit: c.suit, rank: c.rank } });
+                          }}>
                           {renderCard(c)}
                         </button>
                       );
@@ -1349,20 +1357,12 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
         </div>
       </footer>
 
-      {/* Center stage for overlays (trump) */}
+      {/* Center stage overlays: only when the admin is choosing trump for a vacated/timed-out declarer */}
       <div className="center-stage">
-        {isTrump && (
+        {isTrump && isAdmin && (declarerVacated || timedOutDeclarer) && (
           <div className="overlay active">
             <h3>Select Trump</h3>
-            {isDeclarer ? (
-              <div className="trump-cards">
-                {(me?.hand || []).map((c, i) => (
-                  <button key={i} className="card-btn" onClick={() => sendOnce('choose_trump', { card: { suit: c.suit, rank: c.rank } })}>
-                    {renderCard(c)}
-                  </button>
-                ))}
-              </div>
-            ) : isAdmin && declarerVacated ? (
+            {declarerVacated ? (
               <div>
                 <p className="overlay-sub">Choose trump for {declarerVacated.playerName}</p>
                 <div className="trump-cards">
@@ -1373,7 +1373,7 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                   ))}
                 </div>
               </div>
-            ) : isAdmin && timedOutDeclarer ? (
+            ) : (
               <div>
                 <p className="overlay-sub">Choose trump for {timedOutHand.playerName}</p>
                 <div className="trump-cards">
@@ -1384,8 +1384,6 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                   ))}
                 </div>
               </div>
-            ) : (
-              <p>Waiting for {players.find(p => p.position === gameState.declarer?.position)?.name || 'declarer'} to choose trump...</p>
             )}
           </div>
         )}
