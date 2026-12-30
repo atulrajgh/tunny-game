@@ -404,8 +404,7 @@ function App() {
                     const isLeader = r.leaderPosition === pos;
                     return (
                       <span key={pos} className="ac-tt-card">
-                        {miniCard(r.cards[pos], isWinner)}
-                        {isLeader && <span className="trick-leader review-leader" title="Started the trick">1</span>}
+                        {miniCard(r.cards[pos], isWinner, isLeader)}
                         {!r.cards[pos] && <span className="ac-empty" style={{ padding: 0 }}>—</span>}
                       </span>
                     );
@@ -632,12 +631,13 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
 
 
 
-  function miniCard(c, isWinner) {
+  function miniCard(c, isWinner, isLeader) {
     if (!c) return null;
     const isRed = c.suit === '♥' || c.suit === '♦';
     return (
       <span className={`mini-card${isWinner ? ' trick-winner' : ''} ${isRed ? 'red' : ''}`}>
         {c.rank}<span className="suit-mark">{c.suit}</span>
+        {isLeader && <span className="trick-leader review-leader" title="Started the trick" aria-label="Started the trick">1</span>}
       </span>
     );
   }
@@ -943,8 +943,7 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                     const isCurrentLeader = gameState.currentTrick.length > 0 && gameState.currentTrick[0]?.position === pos;
                     return (
                       <span key={pos} className="ac-tt-card">
-                        {miniCard(entry?.card)}
-                        {isCurrentLeader && <span className="trick-leader review-leader" title="Started the trick">1</span>}
+                        {miniCard(entry?.card, false, isCurrentLeader)}
                         {!entry?.card && <span className="ac-empty" style={{ padding: 0 }}>·</span>}
                       </span>
                     );
@@ -965,8 +964,7 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                     const isLeader = r.leaderPosition === pos;
                     return (
                       <span key={pos} className="ac-tt-card">
-                        {miniCard(entry?.card, isWinner)}
-                        {isLeader && <span className="trick-leader review-leader" title="Started the trick">1</span>}
+                        {miniCard(entry?.card, isWinner, isLeader)}
                         {!entry?.card && <span className="ac-empty" style={{ padding: 0 }}>—</span>}
                       </span>
                     );
