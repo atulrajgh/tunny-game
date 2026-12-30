@@ -746,19 +746,22 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
     // A seated human can only be moved between seats before the hand starts — moving
     // them mid-hand would leave their old seat empty.
     const canReseatHuman = gameState.state === 'waiting' || gameState.state === 'cut';
-    // Deduplicate by id: a displaced bot should appear once (seated if it has a seat,
-    // otherwise in the bench list), never in both the seated and spectator arrays.
+    // Deduplicate by id and ignore stale seat references: only the player actually
+    // listed for a position in gameState.positions is treated as seated there.
     const botMap = new Map();
     for (const b of [...players.filter(p => p.isBot), ...botSpectators]) {
       if (!b || !b.id) continue;
+      const validPos = b.position && gameState.positions?.[b.position] === b.id ? b.position : null;
+      const candidate = { ...b, position: validPos, team: validPos ? b.team : null };
       const prev = botMap.get(b.id);
-      if (!prev || (!prev.position && b.position)) botMap.set(b.id, b);
+      if (!prev || (!prev.position && candidate.position)) botMap.set(b.id, candidate);
     }
     const allBots = [...botMap.values()];
     // Humans (other than the host) stay listed under Observers whether they hold a seat
     // or not — seating an observer must not make them vanish from the People list.
+    // Vacated seat placeholders are not people and are excluded.
     const observerMap = new Map();
-    for (const p of players.filter(p => !p.isBot && !p.isAdmin)) {
+    for (const p of players.filter(p => !p.isBot && !p.isAdmin && !p.vacated)) {
       observerMap.set(p.id || `pos:${p.position}`, p);
     }
     for (const s of humanSpectators) {
@@ -792,7 +795,9 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
       </>
     );
     const adminMeta = (p, posOverride) => {
-      const pos = posOverride || p?.position || '';
+      let pos = posOverride || p?.position || '';
+      // Ignore a seat reference that does not match the live positions map.
+      if (pos && !posOverride && p?.id && gameState.positions?.[pos] !== p.id) pos = '';
       const teamCls = pos ? (['N', 'S'].includes(pos) ? 'team-ns' : 'team-ew') : '';
       const teamLabel = pos ? (teamCls === 'team-ns' ? 'N+S' : 'E+W') : '';
       let count = 0;
