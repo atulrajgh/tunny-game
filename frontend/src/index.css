@@ -871,7 +871,6 @@ button { cursor: pointer; }
   max-width: 74%;
   pointer-events: none;
 }
-.center-flow-action.names { top: calc(50% - (var(--slot-card-font) * 4.23 + var(--slot-gap)) / 2); }
 .center-flow-action > * { pointer-events: auto; }
 .center-flow-action .table-flow-btn {
   padding: clamp(6px, 0.75vh, 12px) clamp(14px, 1.6vh, 22px);
@@ -1144,9 +1143,11 @@ button { cursor: pointer; }
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: clamp(8px, 0.9vh, 12px);
   padding: clamp(8px, 0.9vh, 12px) clamp(10px, 1.1vh, 16px);
+  height: calc(clamp(16px, 1.8vh, 24px) + clamp(18px, 1.8vh, 23px) + 2px);
+  overflow: hidden;
   border-radius: 8px;
   background: rgba(245, 183, 90, 0.12);
   border: 1px solid rgba(245, 183, 90, 0.4);
@@ -1157,7 +1158,8 @@ button { cursor: pointer; }
 }
 .status-bar.error { background: rgba(196, 43, 28, 0.28); border-color: var(--error); color: var(--on-error-container); }
 .status-bar.status-placeholder { visibility: hidden; pointer-events: none; }
-.status-bar .status-messages { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.status-bar .status-messages { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; max-width: 100%; width: 100%; min-width: 0; }
+.status-bar .status-messages > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status-seat {
   display: inline-flex;
   align-items: center;
@@ -2404,6 +2406,7 @@ button { cursor: pointer; }
     flex: 1 1 160px;
     min-width: 0;
     padding: 3px 6px;
+    height: 22px;
     gap: 4px 6px;
     justify-content: flex-start;
     font-size: 11px;
@@ -2496,7 +2499,7 @@ button { cursor: pointer; }
   .game-shell .bidding-board .bid-summary.compact { font-size: 2.2vw; gap: 1vw; margin-top: 0.6vw; }
   .game-shell .action-dock { padding: 2.5vw 3vw; padding-bottom: calc(4vw + env(safe-area-inset-bottom, 0px)); }
   .game-shell .dock-inner { gap: 2.4vw; }
-  .game-shell .status-bar { font-size: 3.2vw; line-height: 1.35; gap: 1.4vw; padding: 1.8vw 2vw; border-radius: 1.4vw; }
+  .game-shell .status-bar { font-size: 3.2vw; line-height: 1.35; gap: 1.4vw; padding: 1.8vw 2vw; height: calc(7.92vw + 2px); border-radius: 1.4vw; }
   .game-shell .status-seat { font-size: 3vw; line-height: 1.3; gap: 1vw; padding: 0; border-radius: 0; }
   .game-shell .status-seat .status-dot { width: 1.5vw; height: 1.5vw; }
   .game-shell .status-seat .status-chip { font-size: 3vw; line-height: 1.3; padding: 0; border-radius: 0; }

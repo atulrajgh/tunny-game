@@ -348,6 +348,7 @@ io.on('connection', (socket) => {
 
   function attachSpectator(g, name) {
     const s = g.addSpectator(name);
+    if (!s) return null;
     gameId = g.id; playerId = s.id;
     socket.join(g.id); track();
     socket.emit('room_joined', { gameId: g.id, playerId: s.id, isAdmin: false, isSpectator: true });
@@ -420,7 +421,7 @@ io.on('connection', (socket) => {
         const selfVacated = Object.values(GLOBAL_TABLE.vacatedHands).some(
           v => v.playerName && v.playerName.toLowerCase() === clean.toLowerCase());
         if (err && !selfVacated) return error(err);
-        attachSpectator(GLOBAL_TABLE, clean);
+        if (!attachSpectator(GLOBAL_TABLE, clean)) return error('Unable to join');
         io.emit('room_list', getPublicList());
         updateAll();
         return;
@@ -428,7 +429,7 @@ io.on('connection', (socket) => {
     }
     const err = joinError(GLOBAL_TABLE, clean);
     if (err) return error(err);
-    autoJoin(GLOBAL_TABLE, clean);
+    if (!autoJoin(GLOBAL_TABLE, clean)) return error('Unable to join');
     io.emit('room_list', getPublicList());
     updateAll();
   });

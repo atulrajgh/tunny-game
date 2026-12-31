@@ -1265,39 +1265,40 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
 
   const stuckSeat = gameState.stuckSeat;
 
-  const renderStatusMessages = (compact) => (
-    <>
-      {!socketConnected && <span>Connection lost — reconnecting…</span>}
-      {error && <span>{error}</span>}
-      {stuckSeat && (
-        <span className="stuck-msg">
-          {stuckSeat.name} has no cards left to play — the hand cannot continue. Admin: end this hand and redeal.
-        </span>
-      )}
-      {gameState.redealPending && (
-        <span className="redeal-msg">
-          {gameState.redealPending.reason}
-          {gameState.redealCount > 0 && <span className="redeal-count"> ({gameState.redealCount} redeal{gameState.redealCount > 1 ? 's' : ''} so far)</span>}
-        </span>
-      )}
-      {timedOut && (
-        <span className="timeout-msg">
-          {timedOut.playerId ? `${timedOut.playerName} timed out!` : `${timedOut.playerName}'s seat needs you!`}
-          {isAdmin && !timedOut.playerId && <span> — play their seat below</span>}
-        </span>
-      )}
-      {compact && isPlaying && isMyTurn && !isSpectator && ledSuit && (
-        <span className="mobile-follow-hint">
-          Follow <strong>{ledSuit} {SUIT_NAMES[ledSuit] || ''}</strong> or tap a card
-        </span>
-      )}
-      {compact && isPlaying && isMyTurn && !isSpectator && !ledSuit && (
-        <span className="mobile-follow-hint">Your turn — tap a card to lead</span>
-      )}
-      {currentActionText && !(compact && isMyTurn && isPlaying && !isSpectator) && <span className="current-action-msg">{currentActionText}</span>}
-      {isMyTurn && isPlaying && !isSpectator && !compact && <span className="your-turn-msg">Your turn!</span>}
-    </>
-  );
+  const renderStatusMessages = (compact) => {
+    if (!socketConnected) return <span>Reconnecting…</span>;
+    return (
+      <>
+        {error && <span>{error}</span>}
+        {stuckSeat && (
+          <span className="stuck-msg">
+            {stuckSeat.name} has no cards left
+          </span>
+        )}
+        {gameState.redealPending && (
+          <span className="redeal-msg">
+            All trumps in one team — redeal
+            {gameState.redealCount > 0 && <span className="redeal-count"> ({gameState.redealCount} so far)</span>}
+          </span>
+        )}
+        {timedOut && (
+          <span className="timeout-msg">
+            {timedOut.playerId ? `${timedOut.playerName} timed out` : `${timedOut.playerName} needs you`}
+          </span>
+        )}
+        {compact && isPlaying && isMyTurn && !isSpectator && ledSuit && (
+          <span className="mobile-follow-hint">
+            Follow <strong>{ledSuit} {SUIT_NAMES[ledSuit] || ''}</strong> or tap a card
+          </span>
+        )}
+        {compact && isPlaying && isMyTurn && !isSpectator && !ledSuit && (
+          <span className="mobile-follow-hint">Your turn — tap a card to lead</span>
+        )}
+        {currentActionText && !(compact && isMyTurn && isPlaying && !isSpectator) && <span className="current-action-msg">{currentActionText}</span>}
+        {isMyTurn && isPlaying && !isSpectator && !compact && <span className="your-turn-msg">Your turn!</span>}
+      </>
+    );
+  };
 
   const myTeam = me?.team || (myPos ? (['N', 'S'].includes(myPos) ? 'N-S' : 'E-W') : null);
   const hasAnyMessage = !!(currentActionText || !socketConnected || error || gameState.redealPending || timedOut || stuckSeat || (isMyTurn && isPlaying && !isSpectator));
@@ -1367,7 +1368,7 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
                     </div>
                   ) : null}
                   {showFlowAction && (
-                    <div className={`center-flow-action${gameState.state === 'waiting' && tableFull ? ' names' : ''}`}>
+                    <div className="center-flow-action">
                       {gameState.state === 'waiting' && (!tableFull ? (
                         <span className="slot-action-item">
                           <button className="table-flow-btn" disabled={!assignSeatsEnabled}
