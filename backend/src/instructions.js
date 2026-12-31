@@ -66,7 +66,7 @@ footer{border-top:1px solid var(--outline-variant);background:rgba(26,26,26,.6);
 .footer-inner{max-width:960px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;letter-spacing:.5px;font-weight:600;color:var(--on-surface-variant)}
 .version{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--on-surface-variant);font-variant-numeric:tabular-nums}
 
-@media (min-width:900px) and (max-aspect-ratio:3/5){
+@media (min-width:900px) and (max-aspect-ratio:7/10){
   .header-inner{max-width:100%;padding:2.4vw 4vw;gap:2.4vw}
   .brand{font-size:3.6vw;gap:1.2vw}
   .back-btn{font-size:2.8vw;line-height:1.3;padding:1.6vw 2.8vw;gap:1.2vw;border-radius:1.6vw}

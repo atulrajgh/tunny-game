@@ -185,8 +185,6 @@ function App() {
 
   const renderTopBar = (variant) => {
     const isGame = variant === 'game' && !!gameState;
-    const trumpVisible = !!gameState?.trumpSuit;
-    const isRedTrump = gameState?.trumpSuit === '♥' || gameState?.trumpSuit === '♦';
     return (
       <>
       <header className="topbar">
@@ -207,19 +205,6 @@ function App() {
                   <span className="chip-value">{gameState.highestBid}</span>
                 </div>
               ) : null}
-              <div className="chip chip-muted">
-                {trumpVisible ? (
-                  <>
-                    <span className={`trump-suit${isRedTrump ? ' red' : ''}`}>{gameState.trumpSuit}</span>
-                    <span>Trump</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="material-symbols-outlined">lock</span>
-                    <span>Trump hidden</span>
-                  </>
-                )}
-              </div>
             </div>
           ) : (
             <nav className="topbar-nav" aria-label="Lobby links">
@@ -648,8 +633,11 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
   const declarerName = gameState.declarer
     ? (playerAtPos(gameState.declarer.position)?.name || POSITION_NAMES[gameState.declarer.position])
     : null;
+  const dealerName = gameState.dealer
+    ? (playerAtPos(gameState.dealer.position)?.name || gameState.dealer.name || POSITION_NAMES[gameState.dealer.position])
+    : null;
   const declarerTeamPos = gameState.declarer ? (['N', 'S'].includes(gameState.declarer.position) ? 'N-S' : 'E-W') : null;
-  const contractNeed = isPlaying && gameState.highestBid ? handHCPRequirement(gameState.highestBid) : null;
+  const contractNeed = (isPlaying || isTrump) && gameState.highestBid ? handHCPRequirement(gameState.highestBid) : null;
 
   // A completed trick stays on display until the first card of the next trick is played:
   // while currentTrick is empty during play, fall back to the last trickHistory entry.
@@ -663,7 +651,8 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
   const potHcp = shownTrick.reduce((sum, e) => sum + (CARD_HCP[e.card?.rank] || 0), 0);
   const nsScore = gameState.scores?.['N-S'] || 0;
   const ewScore = gameState.scores?.['E-W'] || 0;
-  const nsLeading = nsScore >= ewScore;
+  const nsHcp = gameState.teamPoints?.['N-S'] || 0;
+  const ewHcp = gameState.teamPoints?.['E-W'] || 0;
   const tableStatusLabel = isPlaying
     ? `Trick ${gameState.trickNumber + 1} of 6`
     : isBidding
@@ -1315,6 +1304,55 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
     </div>
   );
 
+  const pointsPanel = (
+    <div className="slot-stats slot-stats-points" aria-label="Team points">
+      <div className="slot-stats-title">Points</div>
+      <div className="slot-stat-row team-ns"><span className="slot-stat-team">N+S</span><span className="slot-stat-val">{nsScore}</span></div>
+      <div className="slot-stat-row team-ew"><span className="slot-stat-team">E+W</span><span className="slot-stat-val">{ewScore}</span></div>
+    </div>
+  );
+
+  const hcpPanel = (
+    <div className="slot-stats slot-stats-hcp" aria-label="Team HCP">
+      <div className="slot-stats-title">HCP</div>
+      <div className="slot-stat-row team-ns"><span className="slot-stat-team">N+S</span><span className="slot-stat-val">{nsHcp}</span></div>
+      <div className="slot-stat-row team-ew"><span className="slot-stat-team">E+W</span><span className="slot-stat-val">{ewHcp}</span></div>
+      {isPlaying && <div className="slot-stat-row slot-stat-pot"><span className="slot-stat-team">Pot</span><span className="slot-stat-val">{potHcp}</span></div>}
+    </div>
+  );
+
+  const shortStatus = isPlaying
+    ? null
+    : isBidding ? 'Bidding'
+      : isTrump ? 'Trump pick'
+        : gameState.state === 'waiting' ? `Waiting ${seatedCount}/4`
+          : gameState.state === 'cut' ? 'Cut'
+            : gameState.state === 'redeal_pending' ? 'Redeal'
+              : gameState.state === 'hand_review' ? 'Review'
+                : gameState.state === 'game_over' ? 'Game over'
+                  : gameState.state;
+
+  const roundPanel = (
+    <div className="slot-stats slot-info slot-info-round" aria-label="Round information">
+      <div className="slot-stats-title">Round</div>
+      <div className="slot-stat-row"><span className="slot-info-label">{isPlaying ? 'Hand' : 'State'}</span><span className="slot-stat-val">{isPlaying ? `${gameState.handNumber} · T${gameState.trickNumber + 1}/6` : shortStatus}</span></div>
+      <div className="slot-stat-row"><span className="slot-info-label">Dealer</span><span className="slot-stat-val">{dealerName || '—'}</span></div>
+      <div className="slot-stat-row"><span className="slot-info-label">Declarer</span><span className="slot-stat-val">{declarerName || '—'}</span></div>
+      <div className="slot-stat-row"><span className="slot-info-label">Bid</span><span className="slot-stat-val">{highestBid || '—'}</span></div>
+    </div>
+  );
+
+  const contractPanel = (
+    <div className="slot-stats slot-info slot-info-contract" aria-label="Contract information">
+      <div className="slot-stats-title">Contract</div>
+      <div className="slot-stat-row"><span className="slot-info-label">Trump</span><span className="slot-stat-val">{gameState.trumpSuit ? (
+        <span className={`trump-suit ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : ''}`}>{gameState.trumpSuit}</span>
+      ) : (isPlaying || isTrump || gameState.state === 'redeal_pending') ? 'Hidden' : '—'}</span></div>
+      <div className="slot-stat-row"><span className="slot-info-label">Need</span><span className="slot-stat-val">{contractNeed || '—'}</span></div>
+      <div className="slot-stat-row"><span className="slot-info-label">Made</span><span className="slot-stat-val">{declarerTeamPos ? (gameState.teamPoints?.[declarerTeamPos] || 0) : '—'}</span></div>
+    </div>
+  );
+
   return (
     <div className="design-shell game-shell">
       {renderTopBar('game')}
@@ -1322,40 +1360,13 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
       <main className="game-main">
         <div className="table-rail">
           <div className="table-felt">
-            <div className="felt-scorebar">
-              <div className={`table-score${nsLeading ? ' leading' : ''}`}>
-                <span>N+S</span>
-                <span className="score-val">{nsScore} pts</span>
-              </div>
-              <div className={`table-score${!nsLeading ? ' leading' : ''}`}>
-                <span>E+W</span>
-                <span className="score-val">{ewScore} pts</span>
-              </div>
-            </div>
             <div className="felt-middle">
               <div className="trick-well">
-                {!isBidding && (
-                  <div className="trick-well-info">
-                    <span>{isPlaying && gameState.handNumber > 0 ? `Hand ${gameState.handNumber} · ` : ''}{tableStatusLabel}</span>
-                    {isPlaying && (
-                      <>
-                        <span>· HCP in pot:</span>
-                        <span className="primary">{potHcp}</span>
-                      </>
-                    )}
-                    {isPlaying && gameState.declarer && (
-                      <span className="contract-progress">
-                        {gameState.trumpSuit ? (
-                          <>Trump <span className={`trump-suit ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : ''}`}>{gameState.trumpSuit}</span> set by {declarerName}</>
-                        ) : (
-                          <>Trump set by {declarerName}</>
-                        )}
-                        {contractNeed ? ` · Need ${contractNeed} HCP · made ${gameState.teamPoints?.[declarerTeamPos] || 0}` : ''}
-                      </span>
-                    )}
-                  </div>
-                )}
                 <div className="table-slots">
+                  {roundPanel}
+                  {contractPanel}
+                  {pointsPanel}
+                  {hcpPanel}
                   {gameState.trumpRevealed && gameState.trumpSuit ? (
                     <div className={`center-marker trump-center ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : 'black'}`}>
                       <span className="center-glyph">{gameState.trumpSuit}</span>
