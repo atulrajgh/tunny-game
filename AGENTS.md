@@ -7,6 +7,18 @@ Repo root is `C:\SpringARM\Tunny\`. Two packages:
 - `frontend/` — React (CRA), entry: `src/App.js`, `src/index.js`, port **3000**
 - `frontend/public/settings.json` — app version (`version` field), served to the frontend at `/settings.json` and read by the backend at startup for the `/instructions` page (HTML lives in `backend/src/instructions.js`, rendered by `renderInstructions(version)`).
 
+## UI design & responsive layout
+
+Read `DESIGN.md` before changing layout, styling, breakpoints, game-screen panels, or responsive card sizing. The project skill `.opencode/skills/tunny-ui/SKILL.md` mirrors the UI workflow and invariants. Key invariants:
+
+- Game screen fits one viewport (`100dvh`) with a stable action dock: fixed-height one-line status bar, reserved hand/trump height, and no layout jumps between seating/cut/bidding/trump/playing.
+- Top bar holds the admin-only Host controls button (`tune` icon, primary yellow color), help, and settings; no Bid/Trump chips. Host controls must not be duplicated in the dock or review screen.
+- No top HUD: Points/HCP/Round/Contract panels overlay the four empty corners of `.table-slots`; Contract has no Trump row (center marker shows trump).
+- Start-flow actions (Assign Seats, Determine Dealer, Start Game, Redeal) live centered in `.center-flow-action`; Ask/Play Trump and Take Over live in `.t-slot-action` under the South seat.
+- Portrait slot cards use container-query sizing on `.table-slots` (see `DESIGN.md`), with compact portrait (`max-height: 760px`) and tall desktop-mode overrides.
+- Tall/desktop-site scaling uses `@media (min-width: 900px) and (max-aspect-ratio: 7/10)` with `--u: min(1vw, 0.449dvh)` (and `vh` fallback) in both `frontend/src/index.css` and `backend/src/instructions.js`.
+- Verify changes against the device matrix and overlap/overflow checks in `DESIGN.md`.
+
 ## Commands
 
 ```bash
