@@ -138,6 +138,30 @@ button { cursor: pointer; }
 .topbar-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .topbar-nav { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .topbar-actions { display: flex; align-items: center; gap: 8px; }
+.topbar-host-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: #FFC857;
+  color: #2A1A00;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(255, 200, 87, 0.28);
+  transition: background 120ms ease-out, box-shadow 120ms ease-out;
+  touch-action: manipulation;
+}
+.topbar-host-btn:hover { background: #FFD580; }
+.topbar-host-btn .material-symbols-outlined { font-size: 18px; }
+:root[data-theme="classic"] .topbar-host-btn { background: var(--primary); color: var(--on-primary); box-shadow: 0 2px 10px rgba(240, 192, 64, 0.28); }
+:root[data-theme="classic"] .topbar-host-btn:hover { background: var(--tertiary); }
 .topbar-version {
   display: inline-block;
   font-family: 'JetBrains Mono', monospace;
@@ -2413,6 +2437,8 @@ button { cursor: pointer; }
   .game-shell .topbar { padding: 4px 12px; }
   .game-shell .topbar-inner { flex-wrap: nowrap; gap: 4px 10px; }
   .game-shell .topbar-hand { display: inline; }
+  .game-shell .topbar-host-btn { min-height: 28px; padding: 4px 8px; gap: 4px; font-size: 11px; line-height: 15px; border-radius: 6px; }
+  .game-shell .topbar-host-btn .material-symbols-outlined { font-size: 15px; }
   .game-shell .game-main { padding: 4px 8px; }
   .game-shell .table-rail { padding: 4px; }
   .game-shell .table-felt {
@@ -2490,9 +2516,8 @@ button { cursor: pointer; }
 
 /* Smaller phones in portrait: shrink the central bidding board / trick cards so they clear the slot labels. */
 @media (max-height: 760px) and (orientation: portrait) {
-  .game-shell .table-felt { --slot-card-font: clamp(14px, 2.2vh, 20px); --slot-card-font: clamp(14px, 2.2dvh, 20px); --slot-gap: 2px; }
-  .game-shell .t-slot { --slot-card-font: clamp(14px, 2.2vh, 20px); --slot-card-font: clamp(14px, 2.2dvh, 20px); }
-  .game-shell .t-slot { --slot-card-font: calc(7.3 * var(--u)); gap: var(--slot-gap); }
+  .game-shell .table-felt { --slot-gap: 2px; }
+  .game-shell .table-slots { --bid-h: 102px; --slot-label-h: 16px; }
   .game-shell .t-slot-player { padding: 1px 5px; font-size: 9px; }
   .game-shell .t-slot-player .t-slot-name { font-size: 9px; line-height: 1.2; }
   .game-shell .t-slot-dot { width: 5px; height: 5px; }
@@ -2527,6 +2552,8 @@ button { cursor: pointer; }
   .design-shell .chip-value { font-size: calc(2.6 * var(--u)); line-height: 1.3; }
   .design-shell .chip .material-symbols-outlined { font-size: calc(2.8 * var(--u)); }
   .design-shell .topbar-actions { gap: calc(1.2 * var(--u)); }
+  .design-shell .topbar-host-btn { min-height: calc(4.4 * var(--u)); padding: calc(1.1 * var(--u)) calc(1.8 * var(--u)); gap: calc(0.8 * var(--u)); font-size: calc(2.4 * var(--u)); line-height: 1.25; border-radius: calc(1.2 * var(--u)); }
+  .design-shell .topbar-host-btn .material-symbols-outlined { font-size: calc(3 * var(--u)); }
   .design-shell .icon-btn { width: calc(6.5 * var(--u)); height: calc(6.5 * var(--u)); border-radius: calc(1.6 * var(--u)); }
   .design-shell .icon-btn .material-symbols-outlined { font-size: calc(3.4 * var(--u)); }
   .game-shell .game-main { padding: calc(2 * var(--u)); }
@@ -2543,7 +2570,7 @@ button { cursor: pointer; }
   .game-shell .slot-info { max-width: none; min-width: calc(14 * var(--u)); }
   .game-shell .slot-stat-val { font-size: calc(2.4 * var(--u)); }
   .game-shell .table-slots { flex: 1 1 auto; width: 100%; max-width: 100%; max-height: none; min-height: 0; margin: 0; }
-  .game-shell .t-slot { gap: var(--slot-gap); }
+  .game-shell .t-slot { --slot-card-font: calc(7.3 * var(--u)); gap: var(--slot-gap); }
   .game-shell .t-slot-player { font-size: calc(3 * var(--u)); line-height: 1.25; padding: calc(1 * var(--u)) calc(2 * var(--u)); gap: calc(1 * var(--u)); max-width: calc(30 * var(--u)); }
   .game-shell .t-slot-player .t-slot-name { font-size: calc(2.5 * var(--u)); line-height: 1.25; max-width: calc(18 * var(--u)); }
   .game-shell .t-slot-dot { width: calc(1.6 * var(--u)); height: calc(1.6 * var(--u)); }
