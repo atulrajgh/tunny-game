@@ -197,16 +197,7 @@ function App() {
             </div>
             {isGame && <span className="topbar-hand">· Hand {gameState.handNumber}</span>}
           </div>
-          {isGame ? (
-            <div className="topbar-chips">
-              {gameState.highestBid ? (
-                <div className="chip chip-muted">
-                  <span>Bid</span>
-                  <span className="chip-value">{gameState.highestBid}</span>
-                </div>
-              ) : null}
-            </div>
-          ) : (
+          {!isGame && (
             <nav className="topbar-nav" aria-label="Lobby links">
               <a className="btn btn-secondary btn-sm" href="/instructions" target="_blank" rel="noreferrer">
                 <span className="material-symbols-outlined">menu_book</span>
@@ -216,6 +207,17 @@ function App() {
           )}
           {isGame && (
             <div className="topbar-actions">
+              {isAdmin && !isSpectator && (
+                <button
+                  type="button"
+                  className="topbar-host-btn"
+                  aria-expanded={mobileAdminOpen}
+                  onClick={() => setMobileAdminOpen(true)}
+                >
+                  <span className="material-symbols-outlined">tune</span>
+                  <span>Host controls</span>
+                </button>
+              )}
               <a className="icon-btn" href="/instructions" target="_blank" rel="noreferrer" aria-label="How to play" title="How to play">
                 <span className="material-symbols-outlined">help</span>
               </a>
@@ -481,16 +483,6 @@ function App() {
               <span className="score-val">{ewReviewScore}</span>
               <span className="score-unit">pts</span>
             </div>
-            {isAdmin && !isSpectator && (
-              <button
-                type="button"
-                className="mobile-admin-toggle review-host-btn"
-                onClick={() => setMobileAdminOpen(true)}
-              >
-                <span className="material-symbols-outlined">tune</span>
-                <span>Host controls</span>
-              </button>
-            )}
           </div>
           {(error || !isAdmin) && (
             <div className="message-bar">
@@ -1345,9 +1337,6 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
   const contractPanel = (
     <div className="slot-stats slot-info slot-info-contract" aria-label="Contract information">
       <div className="slot-stats-title">Contract</div>
-      <div className="slot-stat-row"><span className="slot-info-label">Trump</span><span className="slot-stat-val">{gameState.trumpSuit ? (
-        <span className={`trump-suit ${gameState.trumpSuit === '♥' || gameState.trumpSuit === '♦' ? 'red' : ''}`}>{gameState.trumpSuit}</span>
-      ) : (isPlaying || isTrump || gameState.state === 'redeal_pending') ? 'Hidden' : '—'}</span></div>
       <div className="slot-stat-row"><span className="slot-info-label">Need</span><span className="slot-stat-val">{contractNeed || '—'}</span></div>
       <div className="slot-stat-row"><span className="slot-info-label">Made</span><span className="slot-stat-val">{declarerTeamPos ? (gameState.teamPoints?.[declarerTeamPos] || 0) : '—'}</span></div>
     </div>
@@ -1569,17 +1558,6 @@ const seatedCount = Object.keys(gameState.positions || {}).length;
               </div>
             )}
           </div>
-          {isAdmin && !isSpectator && (
-            <button
-              type="button"
-              className="mobile-admin-toggle"
-              aria-expanded={mobileAdminOpen}
-              onClick={() => setMobileAdminOpen(true)}
-            >
-              <span className="material-symbols-outlined">tune</span>
-              <span>Host controls</span>
-            </button>
-          )}
         </div>
       </footer>
 
