@@ -632,7 +632,7 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: space-between;
   gap: clamp(6px, 0.6vh, 10px);
-  width: clamp(92px, 12vh, 126px);
+  min-width: clamp(92px, 12vh, 126px);
   border-radius: 8px;
   padding: clamp(4px, 0.55vh, 8px) clamp(10px, 1vh, 14px);
   font-size: clamp(12px, 1.25vh, 17px);
@@ -721,26 +721,85 @@ button { cursor: pointer; }
   padding: 0;
 }
 .trick-well-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(4px, 0.6vh, 8px);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--on-surface-variant);
+}
+.trick-info-chunk {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(6px, 0.7vh, 10px);
-  width: min(clamp(380px, 44vh, 560px), 100%);
-  min-height: 48px;
-  box-sizing: border-box;
-  border-radius: 8px;
+  gap: clamp(3px, 0.4vh, 6px);
+  padding: clamp(5px, 0.65vh, 9px) clamp(10px, 1.2vh, 16px);
+  border-radius: 999px;
   background: rgba(26, 26, 26, 0.9);
   border: 1px solid var(--outline-variant);
   color: var(--on-surface-variant);
-  padding: clamp(4px, 0.6vh, 8px) clamp(12px, 1.4vw, 20px);
-  font-size: clamp(12px, 1.35vh, 17px);
-  line-height: clamp(16px, 1.65vh, 22px);
+  font-size: clamp(10px, 1.25vh, 15px);
+  line-height: 1.25;
   font-weight: 600;
-  letter-spacing: 0.72px;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
-.trick-well-info .primary { color: var(--primary); font-family: 'JetBrains Mono', monospace; font-size: clamp(14px, 1.55vh, 19px); font-weight: 600; }
+.trick-info-chunk .trump-suit { margin-left: 0; }
+.trick-well-info-bidding { display: none; }
+.slot-info { max-width: calc(50% - 44px); }
+/* Bottom info panels override the shared top:0 from .table-slots > .slot-stats */
+.slot-info-round { left: 0; top: auto; bottom: 0; }
+.slot-info-contract { right: 0; top: auto; bottom: 0; }
+.slot-info-label { flex: 0 0 auto; font-weight: 600; color: var(--on-surface-variant); opacity: 0.9; }
+.slot-info .slot-stat-val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+.slot-info .slot-stat-val .trump-suit { font-size: 1em; }
+.slot-stats {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2px, 0.3vh, 4px);
+  min-width: clamp(84px, 11vh, 140px);
+  padding: clamp(6px, 0.8vh, 12px) clamp(8px, 1vh, 14px);
+  border-radius: clamp(8px, 1vh, 14px);
+  background: rgba(26, 26, 26, 0.82);
+  border: 1px solid rgba(214, 234, 255, 0.24);
+  color: var(--on-surface-variant);
+  font-size: clamp(11px, 1.35vh, 18px);
+  line-height: 1.25;
+  font-weight: 600;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+}
+.table-slots > .slot-stats { position: absolute; top: 0; z-index: 3; }
+.table-slots > .slot-stats-points { left: 0; }
+.table-slots > .slot-stats-hcp { right: 0; }
+.table-slots > .slot-info-round { left: 0; right: auto; top: auto; bottom: 0; }
+.table-slots > .slot-info-contract { right: 0; left: auto; top: auto; bottom: 0; }
+@media (min-width: 600px) and (min-height: 561px) {
+  .slot-info { max-width: none; min-width: clamp(128px, 16vh, 200px); }
+}
+.slot-stats-title {
+  font-size: 0.72em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  text-align: center;
+  opacity: 0.85;
+  margin-bottom: 1px;
+}
+.slot-stat-row { display: flex; align-items: center; justify-content: space-between; gap: clamp(4px, 0.6vh, 8px); }
+.slot-stat-team { font-weight: 700; letter-spacing: 0.02em; }
+.slot-stat-row.team-ns .slot-stat-team { color: var(--primary); }
+.slot-stat-row.team-ew .slot-stat-team { color: var(--secondary); }
+.slot-stat-val { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--on-surface); }
+.slot-stat-pot .slot-stat-team { color: var(--on-surface-variant); font-weight: 600; }
+.slot-stat-pot .slot-stat-val { color: var(--primary); }
 .table-flow-btn {
   border: none;
   border-radius: 6px;
@@ -756,18 +815,6 @@ button { cursor: pointer; }
 }
 .table-flow-btn:hover { background: var(--tertiary); }
 .table-flow-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.trick-well-info .flow-hint { font-size: clamp(10px, 1.05vh, 13px); line-height: 14px; font-weight: 500; color: var(--on-surface-variant); }
-.trick-well-info .contract-progress {
-  flex-basis: 100%;
-  padding-top: clamp(2px, 0.4vh, 5px);
-  border-top: 1px solid rgba(214, 234, 255, 0.15);
-  color: var(--on-surface-variant);
-  font-size: clamp(11px, 1.2vh, 15px);
-  line-height: clamp(16px, 1.5vh, 20px);
-  text-align: center;
-  font-weight: 600;
-}
-.trick-well-info .contract-progress .trump-suit { margin-left: 2px; }
 
 .table-slots {
   position: relative;
@@ -2160,7 +2207,8 @@ button { cursor: pointer; }
   background: #1a5c1a;
   border-color: rgba(240, 192, 64, 0.35);
 }
-:root[data-theme="classic"] .trick-well-info,
+:root[data-theme="classic"] .trick-info-chunk,
+:root[data-theme="classic"] .slot-stats,
 :root[data-theme="classic"] .table-score,
 :root[data-theme="classic"] .t-slot-player,
 :root[data-theme="classic"] .center-marker,
@@ -2303,16 +2351,10 @@ button { cursor: pointer; }
 }
 .game-shell .trick-well-info {
   flex: 0 0 auto;
-  min-height: clamp(40px, 5.4vh, 70px);
-  padding: clamp(3px, 0.6vh, 8px) 12px;
-  font-size: clamp(10px, 1.35vh, 17px);
-  line-height: 1.3;
+  min-height: 0;
+  padding: 0;
 }
-.game-shell .trick-well-info .contract-progress {
-  padding-top: 2px;
-  font-size: clamp(10px, 1.2vh, 15px);
-  line-height: 1.3;
-}
+.game-shell .trick-info-chunk { font-size: clamp(10px, 1.25vh, 15px); padding: clamp(5px, 0.65vh, 9px) clamp(10px, 1.2vh, 16px); }
 .game-shell .table-slots {
   flex: 1 1 auto;
   min-height: 0;
@@ -2381,8 +2423,10 @@ button { cursor: pointer; }
   .game-shell .felt-scorebar .table-score { padding: 2px 8px; font-size: 10px; line-height: 14px; }
   .game-shell .table-score .score-val { font-size: 11px; line-height: 14px; }
   .game-shell .trick-well { gap: 2px; }
-  .game-shell .trick-well-info { min-height: 28px; padding: 2px 8px; font-size: 10px; line-height: 1.2; }
-  .game-shell .trick-well-info .contract-progress { display: none; }
+  .game-shell .trick-well-info { min-height: 0; padding: 0; }
+  .game-shell .trick-info-chunk { font-size: 10px; padding: 3px 8px; }
+  .game-shell .slot-stats { min-width: 40px; padding: 2px 4px; gap: 0; border-radius: 4px; font-size: 8px; line-height: 1.15; }
+  .game-shell .slot-stats-title { font-size: 0.8em; margin-bottom: 0; }
   .game-shell .center-marker {
     width: clamp(30px, 7vh, 44px);
     height: clamp(30px, 7vh, 44px);
@@ -2424,10 +2468,31 @@ button { cursor: pointer; }
   .game-shell .site-footer-inner { line-height: 12px; }
 }
 
+/* Portrait: fit the four seat cards to the available trick-well around the center bidding board. */
+@media (orientation: portrait) {
+  .game-shell .table-slots {
+    max-width: 100%;
+    container-type: size;
+    --bid-w: 140px;
+    --bid-h: 125px;
+    --slot-label-h: calc(clamp(10px, 1.35dvh, 17px) * 1.3 + clamp(1px, 0.35dvh, 5px) * 2 + 2px);
+  }
+  .game-shell .t-slot {
+    --slot-card-font: clamp(15px, min(
+      calc((100cqw - var(--bid-w) - 12px) * 0.166667),
+      calc((50cqh - var(--bid-h) * 0.5 - var(--slot-label-h) - 6px) * 0.236407)
+    ), 58px);
+  }
+}
+@media (orientation: portrait) and (min-width: 769px) {
+  .game-shell .table-slots { --bid-w: 160px; }
+}
+
 /* Smaller phones in portrait: shrink the central bidding board / trick cards so they clear the slot labels. */
-@media (max-height: 700px) and (orientation: portrait) {
-  .game-shell .table-felt { --slot-card-font: clamp(14px, 2.2vh, 20px); --slot-gap: 2px; }
-  .game-shell .t-slot { gap: var(--slot-gap); }
+@media (max-height: 760px) and (orientation: portrait) {
+  .game-shell .table-felt { --slot-card-font: clamp(14px, 2.2vh, 20px); --slot-card-font: clamp(14px, 2.2dvh, 20px); --slot-gap: 2px; }
+  .game-shell .t-slot { --slot-card-font: clamp(14px, 2.2vh, 20px); --slot-card-font: clamp(14px, 2.2dvh, 20px); }
+  .game-shell .t-slot { --slot-card-font: calc(7.3 * var(--u)); gap: var(--slot-gap); }
   .game-shell .t-slot-player { padding: 1px 5px; font-size: 9px; }
   .game-shell .t-slot-player .t-slot-name { font-size: 9px; line-height: 1.2; }
   .game-shell .t-slot-dot { width: 5px; height: 5px; }
@@ -2447,233 +2512,235 @@ button { cursor: pointer; }
 /* ---- Desktop-mode phones: tall viewport with a phone-like aspect ratio (e.g. 980x2182).
    Scale the whole game chrome in width units so it reads like the mobile layout instead of
    a narrow board floating in a huge empty felt. ---- */
-@media (min-width: 900px) and (max-aspect-ratio: 3/5) {
-  .game-shell { --pc-font: 4.7vw; --pc-font-sm: 3vw; }
-  .design-shell .topbar { padding: 1.6vw 2.6vw; }
-  .design-shell .topbar-inner { max-width: none; gap: 1.4vw 2.4vw; }
-  .design-shell .brand-group { gap: 1.2vw; }
-  .design-shell .brand { gap: 1vw; }
-  .design-shell .brand-suit { font-size: 2.6vw; line-height: 1.3; }
-  .design-shell .brand-name { font-size: 2.8vw; line-height: 1.3; }
-  .design-shell .topbar-hand { font-size: 2.2vw; line-height: 1.3; letter-spacing: 0.08em; }
-  .design-shell .topbar-chips { gap: 1.4vw; }
-  .design-shell .chip { padding: 0.9vw 1.8vw; font-size: 2.4vw; line-height: 1.3; letter-spacing: 0.08em; gap: 0.8vw; border-radius: 1.4vw; }
-  .design-shell .chip-value { font-size: 2.6vw; line-height: 1.3; }
-  .design-shell .chip .material-symbols-outlined { font-size: 2.8vw; }
-  .design-shell .topbar-actions { gap: 1.2vw; }
-  .design-shell .icon-btn { width: 6.5vw; height: 6.5vw; border-radius: 1.6vw; }
-  .design-shell .icon-btn .material-symbols-outlined { font-size: 3.4vw; }
-  .game-shell .game-main { padding: 2vw; }
-  .game-shell .table-rail { padding: 1.6vw; border-radius: 2.4vw; }
-  .game-shell .table-felt { padding: 2.4vw; gap: 2.2vw; border-radius: 2.4vw; --slot-card-font: 7.3vw; --slot-gap: 1vw; }
-  .game-shell .felt-scorebar { gap: 1.6vw; }
-  .game-shell .table-score { width: 22vw; padding: 1.2vw 2vw; gap: 1.5vw; font-size: 3.1vw; line-height: 4vw; border-radius: 1.4vw; letter-spacing: 0.04em; }
-  .game-shell .table-score .score-val { font-size: 3.4vw; line-height: 4vw; }
-  .game-shell .trick-well { max-width: 100%; gap: 2.2vw; }
-  .game-shell .trick-well-info { width: min(84vw, 100%); min-height: 0; padding: 1.8vw 2.4vw; gap: 1.4vw; border-radius: 1.6vw; font-size: 3.1vw; line-height: 1.35; letter-spacing: 0.05em; }
-  .game-shell .trick-well-info .primary { font-size: 3.4vw; }
-  .game-shell .trick-well-info .flow-hint { font-size: 2.5vw; line-height: 1.3; }
-  .game-shell .trick-well-info .contract-progress { font-size: 2.8vw; line-height: 1.3; padding-top: 1vw; }
-  .game-shell .trick-well-info .table-flow-btn { font-size: 3vw; line-height: 1.3; padding: 1vw 2.4vw; border-radius: 1.2vw; }
-  .game-shell .table-slots { max-width: 88vw; max-height: 110vw; margin: 0 auto; }
+@media (min-width: 900px) and (max-aspect-ratio: 7/10) {
+  :root { --u: min(1vw, 0.449vh); --u: min(1vw, 0.449dvh); }
+  .game-shell { --pc-font: calc(4.7 * var(--u)); --pc-font-sm: calc(3 * var(--u)); }
+  .design-shell .topbar { padding: calc(1.6 * var(--u)) calc(2.6 * var(--u)); }
+  .design-shell .topbar-inner { max-width: none; gap: calc(1.4 * var(--u)) calc(2.4 * var(--u)); }
+  .design-shell .brand-group { gap: calc(1.2 * var(--u)); }
+  .design-shell .brand { gap: calc(1 * var(--u)); }
+  .design-shell .brand-suit { font-size: calc(2.6 * var(--u)); line-height: 1.3; }
+  .design-shell .brand-name { font-size: calc(2.8 * var(--u)); line-height: 1.3; }
+  .design-shell .topbar-hand { font-size: calc(2.2 * var(--u)); line-height: 1.3; letter-spacing: 0.08em; }
+  .design-shell .topbar-chips { gap: calc(1.4 * var(--u)); }
+  .design-shell .chip { padding: calc(0.9 * var(--u)) calc(1.8 * var(--u)); font-size: calc(2.4 * var(--u)); line-height: 1.3; letter-spacing: 0.08em; gap: calc(0.8 * var(--u)); border-radius: calc(1.4 * var(--u)); }
+  .design-shell .chip-value { font-size: calc(2.6 * var(--u)); line-height: 1.3; }
+  .design-shell .chip .material-symbols-outlined { font-size: calc(2.8 * var(--u)); }
+  .design-shell .topbar-actions { gap: calc(1.2 * var(--u)); }
+  .design-shell .icon-btn { width: calc(6.5 * var(--u)); height: calc(6.5 * var(--u)); border-radius: calc(1.6 * var(--u)); }
+  .design-shell .icon-btn .material-symbols-outlined { font-size: calc(3.4 * var(--u)); }
+  .game-shell .game-main { padding: calc(2 * var(--u)); }
+  .game-shell .table-rail { padding: calc(1.6 * var(--u)); border-radius: calc(2.4 * var(--u)); }
+  .game-shell .table-felt { padding: calc(2.4 * var(--u)); gap: calc(2.2 * var(--u)); border-radius: calc(2.4 * var(--u)); --slot-card-font: calc(7.3 * var(--u)); --slot-gap: calc(1 * var(--u)); }
+  .game-shell .felt-scorebar { gap: calc(1.6 * var(--u)); }
+  .game-shell .table-score { min-width: calc(22 * var(--u)); padding: calc(1.2 * var(--u)) calc(2 * var(--u)); gap: calc(1.5 * var(--u)); font-size: calc(3.1 * var(--u)); line-height: calc(4 * var(--u)); border-radius: calc(1.4 * var(--u)); letter-spacing: 0.04em; }
+  .game-shell .table-score .score-val { font-size: calc(3.4 * var(--u)); line-height: calc(4 * var(--u)); }
+  .game-shell .trick-well { max-width: 100%; justify-content: flex-start; gap: calc(1.4 * var(--u)); }
+  .game-shell .trick-well-info { width: auto; height: calc(15 * var(--u)); flex: 0 0 auto; min-height: 0; padding: 0; gap: calc(1.2 * var(--u)); }
+  .game-shell .trick-well-info-bidding { display: inline-flex; visibility: hidden; pointer-events: none; }
+  .game-shell .trick-info-chunk { font-size: calc(2.8 * var(--u)); padding: calc(1.2 * var(--u)) calc(2.4 * var(--u)); gap: calc(0.8 * var(--u)); }
+  .game-shell .slot-stats { min-width: calc(10 * var(--u)); padding: calc(0.8 * var(--u)) calc(1.2 * var(--u)); gap: calc(0.2 * var(--u)); border-radius: calc(1.2 * var(--u)); font-size: calc(2.1 * var(--u)); }
+  .game-shell .slot-info { max-width: none; min-width: calc(14 * var(--u)); }
+  .game-shell .slot-stat-val { font-size: calc(2.4 * var(--u)); }
+  .game-shell .table-slots { flex: 1 1 auto; width: 100%; max-width: 100%; max-height: none; min-height: 0; margin: 0; }
   .game-shell .t-slot { gap: var(--slot-gap); }
-  .game-shell .t-slot-player { font-size: 3vw; line-height: 1.25; padding: 1vw 2vw; gap: 1vw; max-width: 30vw; }
-  .game-shell .t-slot-player .t-slot-name { font-size: 2.5vw; line-height: 1.25; max-width: 18vw; }
-  .game-shell .t-slot-dot { width: 1.6vw; height: 1.6vw; }
-  .game-shell .t-slot-pip { width: 0.8vw; height: 2.4vw; }
-  .game-shell .center-marker { width: 13vw; height: 13vw; }
-  .game-shell .center-glyph { font-size: 6vw; }
-  .game-shell .center-label { font-size: 1.9vw; }
-  .game-shell .action-btn.trump-slot-btn { padding: 1.2vw 2.6vw; gap: 1vw; font-size: 2.6vw; line-height: 1.25; }
-  .game-shell .action-btn.trump-slot-btn .material-symbols-outlined { font-size: 3.2vw; }
-  .game-shell .t-slot-action .table-flow-btn { padding: 1.2vw 2.8vw; font-size: 2.6vw; line-height: 1.25; }
-  .game-shell .slot-flow-hint { font-size: 2.1vw; }
-  .game-shell .center-flow-action .table-flow-btn { padding: 1.4vw 3vw; font-size: 2.8vw; line-height: 1.25; }
-  .game-shell .bidding-board { min-width: 34vw; max-width: 50vw; padding: 1.6vw 2vw; border-radius: 2vw; }
-  .game-shell .bidding-board-title { font-size: 2.6vw; line-height: 1.3; margin-bottom: 0.6vw; }
-  .game-shell .bidding-board-sub { font-size: 2.4vw; margin-bottom: 0.6vw; }
-  .game-shell .bidding-board .bid-buttons.compact { gap: 1.4vw; margin: 0.6vw 0; }
-  .game-shell .bidding-board .bid-arrow, .game-shell .bidding-board .bid-inc { width: 9vw; height: 5.2vw; min-width: 9vw; font-size: 2.8vw; border-radius: 1vw; }
-  .game-shell .bidding-board .bid-inc { height: 6vw; font-size: 3vw; }
-  .game-shell .bidding-board .bid-pass { width: 9vw; height: 16vw; min-width: 9vw; font-size: 2.8vw; border-radius: 1vw; }
-  .game-shell .bidding-board .bid-summary.compact { font-size: 2.2vw; gap: 1vw; margin-top: 0.6vw; }
-  .game-shell .action-dock { padding: 2.5vw 3vw; padding-bottom: calc(4vw + env(safe-area-inset-bottom, 0px)); }
-  .game-shell .dock-inner { gap: 2.4vw; }
-  .game-shell .status-bar { font-size: 3.2vw; line-height: 1.35; gap: 1.4vw; padding: 1.8vw 2vw; height: calc(7.92vw + 2px); border-radius: 1.4vw; }
-  .game-shell .status-seat { font-size: 3vw; line-height: 1.3; gap: 1vw; padding: 0; border-radius: 0; }
-  .game-shell .status-seat .status-dot { width: 1.5vw; height: 1.5vw; }
-  .game-shell .status-seat .status-chip { font-size: 3vw; line-height: 1.3; padding: 0; border-radius: 0; }
-  .game-shell .status-seat .badge-turn { font-size: 2.4vw; line-height: 1.3; padding: 0.8vw 1.4vw; }
-  .game-shell .status-bar button { font-size: 3vw; padding: 1.2vw 2.4vw; border-radius: 1.2vw; }
-  .game-shell .my-area { padding: 0.6vw 0; gap: 2vw; min-height: calc(var(--pc-font) * 4.23 + 4vw); }
-  .game-shell .hand-row, .game-shell .vacated-hand { gap: 1.2vw; padding: 1vw 1.4vw; }
-  .game-shell .vacated-hand { padding-top: 5vw; }
-  .game-shell .vacated-tag { font-size: 2.8vw; gap: 1.2vw; }
-  .game-shell .vacated-seat-bot { font-size: 2.2vw; line-height: 1.4; padding: 0.4vw 1.6vw; border-radius: 999px; }
-  .game-shell .vacated-card-btn { padding: 0.6vw; }
-  .game-shell .hand-row .hand-card { padding: 0.4vw; }
-  .game-shell .mobile-admin-toggle { min-height: 9vw; padding: 2vw 4vw; font-size: 3.2vw; gap: 1.6vw; margin-top: 1vw; border-radius: 1.6vw; }
-  .game-shell .mobile-admin-toggle .material-symbols-outlined { font-size: 3.6vw; }
-  .design-shell .site-footer { padding: 0.8vw 3vw; }
-  .design-shell .site-footer-inner { gap: 1.6vw; font-size: 2.2vw; line-height: 1.4; }
-  .design-shell .site-footer .credit-inline { font-size: 2.2vw; }
+  .game-shell .t-slot-player { font-size: calc(3 * var(--u)); line-height: 1.25; padding: calc(1 * var(--u)) calc(2 * var(--u)); gap: calc(1 * var(--u)); max-width: calc(30 * var(--u)); }
+  .game-shell .t-slot-player .t-slot-name { font-size: calc(2.5 * var(--u)); line-height: 1.25; max-width: calc(18 * var(--u)); }
+  .game-shell .t-slot-dot { width: calc(1.6 * var(--u)); height: calc(1.6 * var(--u)); }
+  .game-shell .t-slot-pip { width: calc(0.8 * var(--u)); height: calc(2.4 * var(--u)); }
+  .game-shell .center-marker { width: calc(13 * var(--u)); height: calc(13 * var(--u)); }
+  .game-shell .center-glyph { font-size: calc(6 * var(--u)); }
+  .game-shell .center-label { font-size: calc(1.9 * var(--u)); }
+  .game-shell .action-btn.trump-slot-btn { padding: calc(1.2 * var(--u)) calc(2.6 * var(--u)); gap: calc(1 * var(--u)); font-size: calc(2.6 * var(--u)); line-height: 1.25; }
+  .game-shell .action-btn.trump-slot-btn .material-symbols-outlined { font-size: calc(3.2 * var(--u)); }
+  .game-shell .t-slot-action .table-flow-btn { padding: calc(1.2 * var(--u)) calc(2.8 * var(--u)); font-size: calc(2.6 * var(--u)); line-height: 1.25; }
+  .game-shell .slot-flow-hint { font-size: calc(2.1 * var(--u)); }
+  .game-shell .center-flow-action .table-flow-btn { padding: calc(1.4 * var(--u)) calc(3 * var(--u)); font-size: calc(2.8 * var(--u)); line-height: 1.25; }
+  .game-shell .bidding-board { min-width: calc(34 * var(--u)); max-width: calc(50 * var(--u)); padding: calc(1.6 * var(--u)) calc(2 * var(--u)); border-radius: calc(2 * var(--u)); }
+  .game-shell .bidding-board-title { font-size: calc(2.6 * var(--u)); line-height: 1.3; margin-bottom: calc(0.6 * var(--u)); }
+  .game-shell .bidding-board-sub { font-size: calc(2.4 * var(--u)); margin-bottom: calc(0.6 * var(--u)); }
+  .game-shell .bidding-board .bid-buttons.compact { gap: calc(1.4 * var(--u)); margin: calc(0.6 * var(--u)) 0; }
+  .game-shell .bidding-board .bid-arrow, .game-shell .bidding-board .bid-inc { width: calc(9 * var(--u)); height: calc(5.2 * var(--u)); min-width: calc(9 * var(--u)); font-size: calc(2.8 * var(--u)); border-radius: calc(1 * var(--u)); }
+  .game-shell .bidding-board .bid-inc { height: calc(6 * var(--u)); font-size: calc(3 * var(--u)); }
+  .game-shell .bidding-board .bid-pass { width: calc(9 * var(--u)); height: calc(16 * var(--u)); min-width: calc(9 * var(--u)); font-size: calc(2.8 * var(--u)); border-radius: calc(1 * var(--u)); }
+  .game-shell .bidding-board .bid-summary.compact { font-size: calc(2.2 * var(--u)); gap: calc(1 * var(--u)); margin-top: calc(0.6 * var(--u)); }
+  .game-shell .action-dock { padding: calc(2.5 * var(--u)) calc(3 * var(--u)); padding-bottom: calc(calc(4 * var(--u)) + env(safe-area-inset-bottom, 0px)); }
+  .game-shell .dock-inner { gap: calc(2.4 * var(--u)); }
+  .game-shell .status-bar { font-size: calc(3.2 * var(--u)); line-height: 1.35; gap: calc(1.4 * var(--u)); padding: calc(1.8 * var(--u)) calc(2 * var(--u)); height: calc(calc(7.92 * var(--u)) + 2px); border-radius: calc(1.4 * var(--u)); }
+  .game-shell .status-seat { font-size: calc(3 * var(--u)); line-height: 1.3; gap: calc(1 * var(--u)); padding: 0; border-radius: 0; }
+  .game-shell .status-seat .status-dot { width: calc(1.5 * var(--u)); height: calc(1.5 * var(--u)); }
+  .game-shell .status-seat .status-chip { font-size: calc(3 * var(--u)); line-height: 1.3; padding: 0; border-radius: 0; }
+  .game-shell .status-seat .badge-turn { font-size: calc(2.4 * var(--u)); line-height: 1.3; padding: calc(0.8 * var(--u)) calc(1.4 * var(--u)); }
+  .game-shell .status-bar button { font-size: calc(3 * var(--u)); padding: calc(1.2 * var(--u)) calc(2.4 * var(--u)); border-radius: calc(1.2 * var(--u)); }
+  .game-shell .my-area { padding: calc(0.6 * var(--u)) 0; gap: calc(2 * var(--u)); min-height: calc(var(--pc-font) * 4.23 + calc(4 * var(--u))); }
+  .game-shell .hand-row, .game-shell .vacated-hand { gap: calc(1.2 * var(--u)); padding: calc(1 * var(--u)) calc(1.4 * var(--u)); }
+  .game-shell .vacated-hand { padding-top: calc(5 * var(--u)); }
+  .game-shell .vacated-tag { font-size: calc(2.8 * var(--u)); gap: calc(1.2 * var(--u)); }
+  .game-shell .vacated-seat-bot { font-size: calc(2.2 * var(--u)); line-height: 1.4; padding: calc(0.4 * var(--u)) calc(1.6 * var(--u)); border-radius: 999px; }
+  .game-shell .vacated-card-btn { padding: calc(0.6 * var(--u)); }
+  .game-shell .hand-row .hand-card { padding: calc(0.4 * var(--u)); }
+  .game-shell .mobile-admin-toggle { min-height: calc(9 * var(--u)); padding: calc(2 * var(--u)) calc(4 * var(--u)); font-size: calc(3.2 * var(--u)); gap: calc(1.6 * var(--u)); margin-top: calc(1 * var(--u)); border-radius: calc(1.6 * var(--u)); }
+  .game-shell .mobile-admin-toggle .material-symbols-outlined { font-size: calc(3.6 * var(--u)); }
+  .design-shell .site-footer { padding: calc(0.8 * var(--u)) calc(3 * var(--u)); }
+  .design-shell .site-footer-inner { gap: calc(1.6 * var(--u)); font-size: calc(2.2 * var(--u)); line-height: 1.4; }
+  .design-shell .site-footer .credit-inline { font-size: calc(2.2 * var(--u)); }
 
   /* Hand Review in desktop-mode phones: scale the whole review screen like the game layout. */
   .review-screen .screen-main {
     max-width: 100%;
-    padding: 3.4vw 4vw 5vw;
-    gap: 3.2vw;
+    padding: calc(3.4 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u));
+    gap: calc(3.2 * var(--u));
     justify-content: flex-start;
   }
-  .review-screen .review-head { gap: 1.8vw 2.4vw; }
-  .review-screen .review-title { font-size: 4.8vw; line-height: 1.25; }
-  .review-screen .badge-status { padding: 1.2vw 2.4vw; gap: 1vw; border-radius: 1.4vw; font-size: 2.6vw; line-height: 1.35; letter-spacing: 0.04em; }
-  .review-screen .review-scoreboard { gap: 2vw; margin-top: -1vw; }
-  .review-screen .review-score-card { gap: 1.2vw; border-radius: 1.8vw; padding: 1.4vw 2.6vw; font-size: 2.8vw; line-height: 1.35; letter-spacing: 0.04em; }
-  .review-screen .review-score-card .score-val { font-size: 4.6vw; line-height: 1.3; }
-  .review-screen .review-score-card .score-unit { font-size: 2.4vw; }
-  .review-screen .review-host-btn { margin-top: 0; min-height: 8vw; padding: 1.8vw 3.4vw; gap: 1.4vw; font-size: 3.1vw; line-height: 1.3; border-radius: 1.8vw; }
-  .review-screen .review-host-btn .material-symbols-outlined { font-size: 3.8vw; }
-  .review-screen .message-bar { max-width: 88vw; padding: 1.8vw 2.4vw; gap: 1.4vw; border-radius: 1.6vw; font-size: 3vw; line-height: 1.35; }
-  .review-screen .message-bar button { font-size: 2.8vw; padding: 1.2vw 2.4vw; border-radius: 1.2vw; }
-  .review-screen .review-panel { max-width: 94vw; padding: 3vw; border-radius: 2.4vw; }
-  .review-screen .review-table { max-width: 88vw; gap: 1vw; }
+  .review-screen .review-head { gap: calc(1.8 * var(--u)) calc(2.4 * var(--u)); }
+  .review-screen .review-title { font-size: calc(4.8 * var(--u)); line-height: 1.25; }
+  .review-screen .badge-status { padding: calc(1.2 * var(--u)) calc(2.4 * var(--u)); gap: calc(1 * var(--u)); border-radius: calc(1.4 * var(--u)); font-size: calc(2.6 * var(--u)); line-height: 1.35; letter-spacing: 0.04em; }
+  .review-screen .review-scoreboard { gap: calc(2 * var(--u)); margin-top: -calc(1 * var(--u)); }
+  .review-screen .review-score-card { gap: calc(1.2 * var(--u)); border-radius: calc(1.8 * var(--u)); padding: calc(1.4 * var(--u)) calc(2.6 * var(--u)); font-size: calc(2.8 * var(--u)); line-height: 1.35; letter-spacing: 0.04em; }
+  .review-screen .review-score-card .score-val { font-size: calc(4.6 * var(--u)); line-height: 1.3; }
+  .review-screen .review-score-card .score-unit { font-size: calc(2.4 * var(--u)); }
+  .review-screen .review-host-btn { margin-top: 0; min-height: calc(8 * var(--u)); padding: calc(1.8 * var(--u)) calc(3.4 * var(--u)); gap: calc(1.4 * var(--u)); font-size: calc(3.1 * var(--u)); line-height: 1.3; border-radius: calc(1.8 * var(--u)); }
+  .review-screen .review-host-btn .material-symbols-outlined { font-size: calc(3.8 * var(--u)); }
+  .review-screen .message-bar { max-width: calc(88 * var(--u)); padding: calc(1.8 * var(--u)) calc(2.4 * var(--u)); gap: calc(1.4 * var(--u)); border-radius: calc(1.6 * var(--u)); font-size: calc(3 * var(--u)); line-height: 1.35; }
+  .review-screen .message-bar button { font-size: calc(2.8 * var(--u)); padding: calc(1.2 * var(--u)) calc(2.4 * var(--u)); border-radius: calc(1.2 * var(--u)); }
+  .review-screen .review-panel { max-width: calc(94 * var(--u)); padding: calc(3 * var(--u)); border-radius: calc(2.4 * var(--u)); }
+  .review-screen .review-table { max-width: calc(88 * var(--u)); gap: calc(1 * var(--u)); }
   .review-screen .review-table .ac-trick-table-header,
   .review-screen .review-table .ac-trick-table-row {
-    font-size: 2.9vw;
+    font-size: calc(2.9 * var(--u));
     line-height: 1.3;
-    gap: 1.4vw;
-    padding: 1.4vw 1.8vw;
-    border-radius: 1.4vw;
-    grid-template-columns: 10vw 19vw repeat(4, minmax(0, 1fr));
+    gap: calc(1.4 * var(--u));
+    padding: calc(1.4 * var(--u)) calc(1.8 * var(--u));
+    border-radius: calc(1.4 * var(--u));
+    grid-template-columns: calc(10 * var(--u)) calc(19 * var(--u)) repeat(4, minmax(0, 1fr));
   }
-  .review-screen .review-table .ac-trick-table-header { font-size: 2.5vw; letter-spacing: 0.03em; }
-  .review-screen .review-table .ac-tt-pts { font-size: 2.9vw; }
-  .review-screen .review-table .ac-trick-table-header .ac-tt-pts { font-size: 2.5vw; }
-  .review-screen .review-table .team-totals { gap: 0.4vw; }
-  .review-screen .review-table .team-total { font-size: 2.9vw; }
-  .review-screen .review-table .mini-card { font-size: 3vw; padding: 0.8vw 1.4vw; width: 10vw; height: 6vw; border-radius: 1vw; }
-  .review-screen .review-table .mini-card.trick-winner::after { top: -1.6vw; right: -1.6vw; width: 3.6vw; height: 3.6vw; font-size: 2vw; line-height: 3.6vw; }
-  .review-screen .review-table .trick-leader.review-leader { top: -1.2vw; left: -1.2vw; width: 3.2vw; height: 3.2vw; font-size: 2vw; }
-  .review-screen .review-actions .btn-lg { padding: 2.4vw 5vw; font-size: 3.4vw; line-height: 1.3; gap: 1.2vw; border-radius: 1.8vw; }
+  .review-screen .review-table .ac-trick-table-header { font-size: calc(2.5 * var(--u)); letter-spacing: 0.03em; }
+  .review-screen .review-table .ac-tt-pts { font-size: calc(2.9 * var(--u)); }
+  .review-screen .review-table .ac-trick-table-header .ac-tt-pts { font-size: calc(2.5 * var(--u)); }
+  .review-screen .review-table .team-totals { gap: calc(0.4 * var(--u)); }
+  .review-screen .review-table .team-total { font-size: calc(2.9 * var(--u)); }
+  .review-screen .review-table .mini-card { font-size: calc(3 * var(--u)); padding: calc(0.8 * var(--u)) calc(1.4 * var(--u)); width: calc(10 * var(--u)); height: calc(6 * var(--u)); border-radius: calc(1 * var(--u)); }
+  .review-screen .review-table .mini-card.trick-winner::after { top: -calc(1.6 * var(--u)); right: -calc(1.6 * var(--u)); width: calc(3.6 * var(--u)); height: calc(3.6 * var(--u)); font-size: calc(2 * var(--u)); line-height: calc(3.6 * var(--u)); }
+  .review-screen .review-table .trick-leader.review-leader { top: -calc(1.2 * var(--u)); left: -calc(1.2 * var(--u)); width: calc(3.2 * var(--u)); height: calc(3.2 * var(--u)); font-size: calc(2 * var(--u)); }
+  .review-screen .review-actions .btn-lg { padding: calc(2.4 * var(--u)) calc(5 * var(--u)); font-size: calc(3.4 * var(--u)); line-height: 1.3; gap: calc(1.2 * var(--u)); border-radius: calc(1.8 * var(--u)); }
 
   /* Host controls modal in desktop-mode phones: scale like the phone bottom sheet. */
-  .admin-sheet-backdrop { padding: 3vw; }
-  .admin-sheet { width: min(94vw, 100%); max-height: 90vh; padding: 3vw; border-radius: 2.4vw; }
-  .admin-sheet-head { padding: 0.4vw 0.8vw 1.8vw; font-size: 3.4vw; gap: 2vw; }
-  .admin-sheet-close { width: 8vw; height: 8vw; border-radius: 1.8vw; }
-  .admin-sheet-close .material-symbols-outlined { font-size: 4vw; }
-  .admin-sheet .admin-panel { font-size: 2.8vw; gap: 2.4vw; }
-  .admin-sheet .admin-head { justify-content: flex-end; gap: 1.6vw; }
-  .admin-sheet .admin-head-actions { gap: 1.6vw; }
-  .admin-sheet .ac-menu-btn { min-height: 8vw; padding: 1.6vw 2.8vw; gap: 1.4vw; font-size: 3vw; line-height: 1.3; border-radius: 1.8vw; }
-  .admin-sheet .ac-menu { min-width: 46vw; top: calc(100% + 1vw); padding: 1.6vw; gap: 1.2vw; border-radius: 2vw; }
-  .admin-sheet .ac-menu .ac-menu-sep { margin: 0.4vw 0; }
-  .admin-sheet .ac-grid { gap: 2vw; }
-  .admin-sheet .ac-panel { padding: 2.4vw; border-radius: 2vw; }
-  .admin-sheet .ac-panel h3 { font-size: 3.4vw; line-height: 1.3; margin-bottom: 1.4vw; padding-bottom: 1.4vw; }
-  .admin-sheet .ac-panel-sub { font-size: 2.4vw; }
-  .admin-sheet .ac-group-label { font-size: 2.2vw; line-height: 1.3; letter-spacing: 0.08em; margin: 2vw 0 1.2vw; }
-  .admin-sheet .ac-group-label:first-of-type { margin-top: 1vw; }
+  .admin-sheet-backdrop { padding: calc(3 * var(--u)); }
+  .admin-sheet { width: min(calc(94 * var(--u)), 100%); max-height: 90vh; padding: calc(3 * var(--u)); border-radius: calc(2.4 * var(--u)); }
+  .admin-sheet-head { padding: calc(0.4 * var(--u)) calc(0.8 * var(--u)) calc(1.8 * var(--u)); font-size: calc(3.4 * var(--u)); gap: calc(2 * var(--u)); }
+  .admin-sheet-close { width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: calc(1.8 * var(--u)); }
+  .admin-sheet-close .material-symbols-outlined { font-size: calc(4 * var(--u)); }
+  .admin-sheet .admin-panel { font-size: calc(2.8 * var(--u)); gap: calc(2.4 * var(--u)); }
+  .admin-sheet .admin-head { justify-content: flex-end; gap: calc(1.6 * var(--u)); }
+  .admin-sheet .admin-head-actions { gap: calc(1.6 * var(--u)); }
+  .admin-sheet .ac-menu-btn { min-height: calc(8 * var(--u)); padding: calc(1.6 * var(--u)) calc(2.8 * var(--u)); gap: calc(1.4 * var(--u)); font-size: calc(3 * var(--u)); line-height: 1.3; border-radius: calc(1.8 * var(--u)); }
+  .admin-sheet .ac-menu { min-width: calc(46 * var(--u)); top: calc(100% + calc(1 * var(--u))); padding: calc(1.6 * var(--u)); gap: calc(1.2 * var(--u)); border-radius: calc(2 * var(--u)); }
+  .admin-sheet .ac-menu .ac-menu-sep { margin: calc(0.4 * var(--u)) 0; }
+  .admin-sheet .ac-grid { gap: calc(2 * var(--u)); }
+  .admin-sheet .ac-panel { padding: calc(2.4 * var(--u)); border-radius: calc(2 * var(--u)); }
+  .admin-sheet .ac-panel h3 { font-size: calc(3.4 * var(--u)); line-height: 1.3; margin-bottom: calc(1.4 * var(--u)); padding-bottom: calc(1.4 * var(--u)); }
+  .admin-sheet .ac-panel-sub { font-size: calc(2.4 * var(--u)); }
+  .admin-sheet .ac-group-label { font-size: calc(2.2 * var(--u)); line-height: 1.3; letter-spacing: 0.08em; margin: calc(2 * var(--u)) 0 calc(1.2 * var(--u)); }
+  .admin-sheet .ac-group-label:first-of-type { margin-top: calc(1 * var(--u)); }
   .admin-sheet .ac-people-cols { display: none; }
   .admin-sheet .ac-player-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1.2vw 1.8vw;
-    padding: 1.4vw 2vw;
-    margin-bottom: 1.2vw;
-    border-radius: 1.6vw;
-    font-size: 2.8vw;
+    gap: calc(1.2 * var(--u)) calc(1.8 * var(--u));
+    padding: calc(1.4 * var(--u)) calc(2 * var(--u));
+    margin-bottom: calc(1.2 * var(--u));
+    border-radius: calc(1.6 * var(--u));
+    font-size: calc(2.8 * var(--u));
     line-height: 1.3;
   }
-  .admin-sheet .ac-name { font-size: 2.8vw; }
-  .admin-sheet .bot-tag, .admin-sheet .host-tag { margin-left: 1vw; padding: 0.2vw 1.2vw; font-size: 2vw; border-radius: 1.2vw; }
-  .admin-sheet .offline-tag { font-size: 2.2vw; margin-left: 0.8vw; }
-  .admin-sheet .ac-pos-badge { width: 5.4vw; height: 5.4vw; font-size: 2.6vw; border-radius: 1.2vw; }
-  .admin-sheet .ac-hand-count { padding: 0.4vw 1vw; gap: 0.8vw; font-size: 2.4vw; line-height: 1.3; border-radius: 0.8vw; }
-  .admin-sheet .ac-hand-pips { gap: 0.3vw; }
-  .admin-sheet .ac-hand-pip { width: 0.8vw; height: 2vw; }
-  .admin-sheet .ac-hand-num { font-size: 2.2vw; }
-  .admin-sheet .ac-stat { padding: 0.4vw 1.2vw; gap: 0.6vw; border: 1px solid var(--outline-variant); border-radius: 0.9vw; background: rgba(26, 26, 26, 0.6); font-size: 2.4vw; line-height: 1.3; }
-  .admin-sheet .ac-stat-label { display: inline; font-size: 2vw; line-height: 1.2; }
-  .admin-sheet .ac-team { font-size: 2.4vw; line-height: 1.3; padding: 0.4vw 1.2vw; border-radius: 0.9vw; margin-left: 0; }
-  .admin-sheet .ac-player-row .ac-actions { gap: 1.2vw; margin-left: auto; flex-wrap: nowrap; justify-self: auto; padding-left: 0; }
-  .admin-sheet .ac-btn { min-width: 10vw; min-height: 8vw; padding: 1.8vw 3vw; font-size: 3vw; line-height: 1.3; border-radius: 1.6vw; }
-  .admin-sheet .ac-btn.pos { min-width: 6.4vw; min-height: 6.4vw; padding: 0.6vw 1.6vw; font-size: 2.6vw; border-radius: 1.2vw; }
-  .admin-sheet .ac-empty { font-size: 2.6vw; padding: 1.6vw; }
-  .admin-sheet .ac-state { gap: 1.6vw; font-size: 2.6vw; }
-  .admin-sheet .ac-state-item { padding: 1.4vw 2.4vw; border-radius: 1.6vw; min-width: 14vw; max-width: 24vw; }
-  .admin-sheet .ac-state-item .ac-label { font-size: 2.2vw; }
-  .admin-sheet .ac-state-item .ac-value { font-size: 3vw; }
-  .admin-sheet .ac-trick-table { gap: 1vw; max-height: none; overflow: visible; }
+  .admin-sheet .ac-name { font-size: calc(2.8 * var(--u)); }
+  .admin-sheet .bot-tag, .admin-sheet .host-tag { margin-left: calc(1 * var(--u)); padding: calc(0.2 * var(--u)) calc(1.2 * var(--u)); font-size: calc(2 * var(--u)); border-radius: calc(1.2 * var(--u)); }
+  .admin-sheet .offline-tag { font-size: calc(2.2 * var(--u)); margin-left: calc(0.8 * var(--u)); }
+  .admin-sheet .ac-pos-badge { width: calc(5.4 * var(--u)); height: calc(5.4 * var(--u)); font-size: calc(2.6 * var(--u)); border-radius: calc(1.2 * var(--u)); }
+  .admin-sheet .ac-hand-count { padding: calc(0.4 * var(--u)) calc(1 * var(--u)); gap: calc(0.8 * var(--u)); font-size: calc(2.4 * var(--u)); line-height: 1.3; border-radius: calc(0.8 * var(--u)); }
+  .admin-sheet .ac-hand-pips { gap: calc(0.3 * var(--u)); }
+  .admin-sheet .ac-hand-pip { width: calc(0.8 * var(--u)); height: calc(2 * var(--u)); }
+  .admin-sheet .ac-hand-num { font-size: calc(2.2 * var(--u)); }
+  .admin-sheet .ac-stat { padding: calc(0.4 * var(--u)) calc(1.2 * var(--u)); gap: calc(0.6 * var(--u)); border: 1px solid var(--outline-variant); border-radius: calc(0.9 * var(--u)); background: rgba(26, 26, 26, 0.6); font-size: calc(2.4 * var(--u)); line-height: 1.3; }
+  .admin-sheet .ac-stat-label { display: inline; font-size: calc(2 * var(--u)); line-height: 1.2; }
+  .admin-sheet .ac-team { font-size: calc(2.4 * var(--u)); line-height: 1.3; padding: calc(0.4 * var(--u)) calc(1.2 * var(--u)); border-radius: calc(0.9 * var(--u)); margin-left: 0; }
+  .admin-sheet .ac-player-row .ac-actions { gap: calc(1.2 * var(--u)); margin-left: auto; flex-wrap: nowrap; justify-self: auto; padding-left: 0; }
+  .admin-sheet .ac-btn { min-width: calc(10 * var(--u)); min-height: calc(8 * var(--u)); padding: calc(1.8 * var(--u)) calc(3 * var(--u)); font-size: calc(3 * var(--u)); line-height: 1.3; border-radius: calc(1.6 * var(--u)); }
+  .admin-sheet .ac-btn.pos { min-width: calc(6.4 * var(--u)); min-height: calc(6.4 * var(--u)); padding: calc(0.6 * var(--u)) calc(1.6 * var(--u)); font-size: calc(2.6 * var(--u)); border-radius: calc(1.2 * var(--u)); }
+  .admin-sheet .ac-empty { font-size: calc(2.6 * var(--u)); padding: calc(1.6 * var(--u)); }
+  .admin-sheet .ac-state { gap: calc(1.6 * var(--u)); font-size: calc(2.6 * var(--u)); }
+  .admin-sheet .ac-state-item { padding: calc(1.4 * var(--u)) calc(2.4 * var(--u)); border-radius: calc(1.6 * var(--u)); min-width: calc(14 * var(--u)); max-width: calc(24 * var(--u)); }
+  .admin-sheet .ac-state-item .ac-label { font-size: calc(2.2 * var(--u)); }
+  .admin-sheet .ac-state-item .ac-value { font-size: calc(3 * var(--u)); }
+  .admin-sheet .ac-trick-table { gap: calc(1 * var(--u)); max-height: none; overflow: visible; }
   .admin-sheet .ac-review-style .ac-trick-table-header,
   .admin-sheet .ac-review-style .ac-trick-table-row {
-    font-size: 2.6vw;
+    font-size: calc(2.6 * var(--u));
     line-height: 1.3;
-    gap: 1vw;
-    padding: 1.2vw 1.4vw;
-    border-radius: 1.2vw;
-    grid-template-columns: 7vw 15vw repeat(4, minmax(0, 1fr));
+    gap: calc(1 * var(--u));
+    padding: calc(1.2 * var(--u)) calc(1.4 * var(--u));
+    border-radius: calc(1.2 * var(--u));
+    grid-template-columns: calc(7 * var(--u)) calc(15 * var(--u)) repeat(4, minmax(0, 1fr));
   }
-  .admin-sheet .ac-review-style .ac-trick-table-header { font-size: 2.2vw; letter-spacing: 0.03em; }
-  .admin-sheet .ac-review-style .ac-tt-pts { font-size: 2.6vw; }
-  .admin-sheet .ac-review-style .ac-trick-table-header .ac-tt-pts { font-size: 2.2vw; }
-  .admin-sheet .ac-review-style .team-totals { gap: 0.4vw; }
-  .admin-sheet .ac-review-style .team-total { font-size: 2.6vw; }
-  .admin-sheet .ac-review-style .mini-card { width: 9vw; height: 5.2vw; font-size: 2.6vw; padding: 0.6vw 1.2vw; border-radius: 1vw; }
-  .admin-sheet .ac-review-style .mini-card.trick-winner::after { top: -1.4vw; right: -1.4vw; width: 3.2vw; height: 3.2vw; font-size: 1.8vw; line-height: 3.2vw; }
-  .admin-sheet .ac-review-style .trick-leader.review-leader { top: -1vw; left: -1vw; width: 2.8vw; height: 2.8vw; font-size: 1.7vw; }
-  .admin-sheet .hl-summary { font-size: 2.6vw; line-height: 1.35; margin-bottom: 1.2vw; }
-  .admin-sheet .hl-seats { gap: 1.4vw; margin-bottom: 1.4vw; }
-  .admin-sheet .hl-seat { font-size: 2.4vw; }
-  .admin-sheet .hl-plays { gap: 0.4vw; max-height: 34vh; }
-  .admin-sheet .hl-play { gap: 1.4vw; font-size: 2.4vw; padding: 0.4vw 0.8vw; border-radius: 0.8vw; }
-  .admin-sheet .hl-trick { font-size: 2.2vw; min-width: 4.4vw; }
-  .admin-sheet .hl-pos { font-size: 2.2vw; min-width: 2.8vw; }
-  .admin-sheet .hl-card { min-width: 5vw; }
-  .admin-sheet .hl-note { font-size: 2.2vw; }
-  .admin-sheet .hl-events { margin-top: 1.4vw; }
-  .admin-sheet .hl-event { font-size: 2.4vw; line-height: 1.35; }
-  .design-shell .topbar .btn { padding: 1.2vw 2.4vw; gap: 1.2vw; font-size: 2.8vw; line-height: 1.3; border-radius: 1.6vw; }
-  .design-shell .topbar .btn .material-symbols-outlined { font-size: 3.4vw; }
+  .admin-sheet .ac-review-style .ac-trick-table-header { font-size: calc(2.2 * var(--u)); letter-spacing: 0.03em; }
+  .admin-sheet .ac-review-style .ac-tt-pts { font-size: calc(2.6 * var(--u)); }
+  .admin-sheet .ac-review-style .ac-trick-table-header .ac-tt-pts { font-size: calc(2.2 * var(--u)); }
+  .admin-sheet .ac-review-style .team-totals { gap: calc(0.4 * var(--u)); }
+  .admin-sheet .ac-review-style .team-total { font-size: calc(2.6 * var(--u)); }
+  .admin-sheet .ac-review-style .mini-card { width: calc(9 * var(--u)); height: calc(5.2 * var(--u)); font-size: calc(2.6 * var(--u)); padding: calc(0.6 * var(--u)) calc(1.2 * var(--u)); border-radius: calc(1 * var(--u)); }
+  .admin-sheet .ac-review-style .mini-card.trick-winner::after { top: -calc(1.4 * var(--u)); right: -calc(1.4 * var(--u)); width: calc(3.2 * var(--u)); height: calc(3.2 * var(--u)); font-size: calc(1.8 * var(--u)); line-height: calc(3.2 * var(--u)); }
+  .admin-sheet .ac-review-style .trick-leader.review-leader { top: -calc(1 * var(--u)); left: -calc(1 * var(--u)); width: calc(2.8 * var(--u)); height: calc(2.8 * var(--u)); font-size: calc(1.7 * var(--u)); }
+  .admin-sheet .hl-summary { font-size: calc(2.6 * var(--u)); line-height: 1.35; margin-bottom: calc(1.2 * var(--u)); }
+  .admin-sheet .hl-seats { gap: calc(1.4 * var(--u)); margin-bottom: calc(1.4 * var(--u)); }
+  .admin-sheet .hl-seat { font-size: calc(2.4 * var(--u)); }
+  .admin-sheet .hl-plays { gap: calc(0.4 * var(--u)); max-height: 34vh; }
+  .admin-sheet .hl-play { gap: calc(1.4 * var(--u)); font-size: calc(2.4 * var(--u)); padding: calc(0.4 * var(--u)) calc(0.8 * var(--u)); border-radius: calc(0.8 * var(--u)); }
+  .admin-sheet .hl-trick { font-size: calc(2.2 * var(--u)); min-width: calc(4.4 * var(--u)); }
+  .admin-sheet .hl-pos { font-size: calc(2.2 * var(--u)); min-width: calc(2.8 * var(--u)); }
+  .admin-sheet .hl-card { min-width: calc(5 * var(--u)); }
+  .admin-sheet .hl-note { font-size: calc(2.2 * var(--u)); }
+  .admin-sheet .hl-events { margin-top: calc(1.4 * var(--u)); }
+  .admin-sheet .hl-event { font-size: calc(2.4 * var(--u)); line-height: 1.35; }
+  .design-shell .topbar .btn { padding: calc(1.2 * var(--u)) calc(2.4 * var(--u)); gap: calc(1.2 * var(--u)); font-size: calc(2.8 * var(--u)); line-height: 1.3; border-radius: calc(1.6 * var(--u)); }
+  .design-shell .topbar .btn .material-symbols-outlined { font-size: calc(3.4 * var(--u)); }
 
   /* Home / login screen in desktop-mode phones: scale text and panels like the phone layout. */
-  .login-shell .lobby-main { max-width: 100%; padding: 4vw; align-items: flex-start; }
-  .login-shell .lobby-grid { grid-template-columns: minmax(0, 1fr); gap: 4.8vw; }
-  .login-shell .glass-panel { padding: 3.2vw; border-radius: 2.4vw; }
-  .login-shell .join-panel { gap: 4.8vw; }
-  .login-shell .lobby-panel { gap: 3.2vw; }
-  .login-shell .stack-lg { gap: 4.8vw; }
-  .login-shell .stack-md { gap: 3.2vw; }
-  .login-shell .stack-xs { gap: 0.8vw; }
-  .login-shell .display-title { font-size: 5.4vw; line-height: 1.12; letter-spacing: -0.02em; }
-  .login-shell .lede { font-size: 3.2vw; line-height: 1.45; }
-  .login-shell .panel-title { font-size: 4.8vw; line-height: 1.25; }
-  .login-shell .panel-head { gap: 1.6vw; }
-  .login-shell .badge-status { padding: 1vw 2vw; gap: 0.8vw; border-radius: 1.2vw; font-size: 2.6vw; line-height: 1.3; letter-spacing: 0.04em; }
-  .login-shell .form-stack { gap: 3.4vw; }
-  .login-shell .field { gap: 0.9vw; }
-  .login-shell .field-label { font-size: 3.2vw; line-height: 1.3; }
-  .login-shell .field input { padding: 2.2vw 3vw; border-radius: 1.8vw; font-size: 3.4vw; line-height: 1.4; }
-  .login-shell .field-hint { font-size: 2.6vw; line-height: 1.3; letter-spacing: 0.04em; }
-  .login-shell .button-row { gap: 2vw; }
-  .login-shell .btn { padding: 2.4vw 4vw; gap: 1.4vw; border-radius: 1.8vw; font-size: 3.4vw; line-height: 1.3; }
-  .login-shell .btn .material-symbols-outlined { font-size: 4vw; }
+  .login-shell .lobby-main { max-width: 100%; padding: calc(4 * var(--u)); align-items: flex-start; }
+  .login-shell .lobby-grid { grid-template-columns: minmax(0, 1fr); gap: calc(4.8 * var(--u)); }
+  .login-shell .glass-panel { padding: calc(3.2 * var(--u)); border-radius: calc(2.4 * var(--u)); }
+  .login-shell .join-panel { gap: calc(4.8 * var(--u)); }
+  .login-shell .lobby-panel { gap: calc(3.2 * var(--u)); }
+  .login-shell .stack-lg { gap: calc(4.8 * var(--u)); }
+  .login-shell .stack-md { gap: calc(3.2 * var(--u)); }
+  .login-shell .stack-xs { gap: calc(0.8 * var(--u)); }
+  .login-shell .display-title { font-size: calc(5.4 * var(--u)); line-height: 1.12; letter-spacing: -0.02em; }
+  .login-shell .lede { font-size: calc(3.2 * var(--u)); line-height: 1.45; }
+  .login-shell .panel-title { font-size: calc(4.8 * var(--u)); line-height: 1.25; }
+  .login-shell .panel-head { gap: calc(1.6 * var(--u)); }
+  .login-shell .badge-status { padding: calc(1 * var(--u)) calc(2 * var(--u)); gap: calc(0.8 * var(--u)); border-radius: calc(1.2 * var(--u)); font-size: calc(2.6 * var(--u)); line-height: 1.3; letter-spacing: 0.04em; }
+  .login-shell .form-stack { gap: calc(3.4 * var(--u)); }
+  .login-shell .field { gap: calc(0.9 * var(--u)); }
+  .login-shell .field-label { font-size: calc(3.2 * var(--u)); line-height: 1.3; }
+  .login-shell .field input { padding: calc(2.2 * var(--u)) calc(3 * var(--u)); border-radius: calc(1.8 * var(--u)); font-size: calc(3.4 * var(--u)); line-height: 1.4; }
+  .login-shell .field-hint { font-size: calc(2.6 * var(--u)); line-height: 1.3; letter-spacing: 0.04em; }
+  .login-shell .button-row { gap: calc(2 * var(--u)); }
+  .login-shell .btn { padding: calc(2.4 * var(--u)) calc(4 * var(--u)); gap: calc(1.4 * var(--u)); border-radius: calc(1.8 * var(--u)); font-size: calc(3.4 * var(--u)); line-height: 1.3; }
+  .login-shell .btn .material-symbols-outlined { font-size: calc(4 * var(--u)); }
   .login-shell .btn-block { width: 100%; }
-  .login-shell .join-theme-row { gap: 2vw; }
-  .login-shell .join-theme-label { font-size: 2.4vw; line-height: 1.3; }
-  .login-shell .join-theme-options { gap: 1.6vw; }
-  .login-shell .theme-pill { gap: 1.4vw; padding: 1.2vw 2.2vw; font-size: 2.6vw; line-height: 1.3; }
-  .login-shell .theme-pill .theme-swatches { gap: 0.4vw; }
-  .login-shell .theme-pill .theme-swatch { width: 2.6vw; height: 2.6vw; }
-  .login-shell .rules-strip { padding-top: 3.2vw; gap: 1.6vw; }
-  .login-shell .rule-tile { padding: 2vw; gap: 0.8vw; border-radius: 1.8vw; }
-  .login-shell .rule-value { font-size: 3.2vw; line-height: 1.3; }
-  .login-shell .rule-label { font-size: 2.5vw; line-height: 1.3; letter-spacing: 0.05em; }
-  .login-shell .info-list { gap: 1.8vw; }
-  .login-shell .info-row { gap: 2.4vw; padding: 2.4vw 3.2vw; border-radius: 2.2vw; }
-  .login-shell .info-dot { width: 2vw; height: 2vw; margin-top: 1.4vw; }
-  .login-shell .info-row-title { font-size: 3.2vw; line-height: 1.3; margin-bottom: 0.6vw; }
-  .login-shell .info-row-desc { font-size: 2.8vw; line-height: 1.4; }
+  .login-shell .join-theme-row { gap: calc(2 * var(--u)); }
+  .login-shell .join-theme-label { font-size: calc(2.4 * var(--u)); line-height: 1.3; }
+  .login-shell .join-theme-options { gap: calc(1.6 * var(--u)); }
+  .login-shell .theme-pill { gap: calc(1.4 * var(--u)); padding: calc(1.2 * var(--u)) calc(2.2 * var(--u)); font-size: calc(2.6 * var(--u)); line-height: 1.3; }
+  .login-shell .theme-pill .theme-swatches { gap: calc(0.4 * var(--u)); }
+  .login-shell .theme-pill .theme-swatch { width: calc(2.6 * var(--u)); height: calc(2.6 * var(--u)); }
+  .login-shell .rules-strip { padding-top: calc(3.2 * var(--u)); gap: calc(1.6 * var(--u)); }
+  .login-shell .rule-tile { padding: calc(2 * var(--u)); gap: calc(0.8 * var(--u)); border-radius: calc(1.8 * var(--u)); }
+  .login-shell .rule-value { font-size: calc(3.2 * var(--u)); line-height: 1.3; }
+  .login-shell .rule-label { font-size: calc(2.5 * var(--u)); line-height: 1.3; letter-spacing: 0.05em; }
+  .login-shell .info-list { gap: calc(1.8 * var(--u)); }
+  .login-shell .info-row { gap: calc(2.4 * var(--u)); padding: calc(2.4 * var(--u)) calc(3.2 * var(--u)); border-radius: calc(2.2 * var(--u)); }
+  .login-shell .info-dot { width: calc(2 * var(--u)); height: calc(2 * var(--u)); margin-top: calc(1.4 * var(--u)); }
+  .login-shell .info-row-title { font-size: calc(3.2 * var(--u)); line-height: 1.3; margin-bottom: calc(0.6 * var(--u)); }
+  .login-shell .info-row-desc { font-size: calc(2.8 * var(--u)); line-height: 1.4; }
 }
